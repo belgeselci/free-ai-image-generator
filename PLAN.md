@@ -78,7 +78,16 @@ detaylar araştırma belgesinin "EK 2" bölümünde.
   SD 3.5, Qwen-Image, Chroma, FLUX.1 hattı. Yöntem `docs/model-architectures.md`'de
   yazılı ve dört kez işe yaradı — ComfyUI'nin şablonundan grafiği çıkar, girdi adlarını
   ve enum değerlerini çalışan motora sor, sonra gerçek üretimle doğrula
-- **`patientx-cfz/comfyui-rocm` incelenmedi.** Bizim sihirbazın AMD'ye özel hali
+- **Hız paketleri denenmedi** — araştırma belgesinin EK 5'i. `patientx-cfz/comfyui-rocm`
+  incelendi ve kapsam farkı net (o Windows+AMD, sadece kurulumcu; bu proje 5 arka uç,
+  3 platform, model kataloğu, 6 dil). Ama benimsemeye değer bir şey buldu: triton,
+  flash-attention ve sage-attention **kuruyor**, bizim kurulumumuzda hiçbiri yok ve
+  motor temel `pytorch attention` kullanıyor. Z-Image'ın 19 sn/adımının muhtemel
+  açıklaması bu. Denenmedi çünkü doğrulanmış bir kurulumu riske atıyor ve Windows+ROCm
+  için triton'un doğru kaynağı belirsiz. Yapılacaklar listesi EK 5'te
+- **RDNA2 ve öncesi AMD kartları Windows'ta CPU'ya düşüyor.** `comfyui-rocm` TheRock
+  paketleriyle GCN5/Vega'ya kadar destekliyor; o kullanıcıyı oraya yönlendirmek
+  dürüst bir seçenek olabilir
 - **Adım seviyesinde ilerleme** eklenmedi. Motorun `/api/jobs` uç noktası adım sayısı
   vermiyor, o yalnızca WebSocket'te; standart kütüphanede WS istemcisi olmadığı için
   elle yazmak sıfır-bağımlılık sözüne değmedi. Yerine çalışan işte geçen süre sayacı var

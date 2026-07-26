@@ -140,7 +140,7 @@
         1024,
         1024
       ],
-      "notes": "The most photorealistic of the four, and the only one besides SDXL that Apple Silicon can run. Also the largest download and, measured on a 16 GB card, the slowest: 186 s against 120 s for HiDream, 100 s for SDXL and 20 s for FLUX.2 klein. bf16 throughout on purpose - the quantised variants that would speed it up are the ones that crash the engine on ROCm. Does not use a negative prompt.",
+      "notes": "The most photorealistic of the four, and the only one besides SDXL that Apple Silicon can run. Also the largest download and, measured on a 16 GB card, the slowest: 186 s against 120 s for HiDream, 100 s for SDXL and 20 s for FLUX.2 klein. bf16 throughout on purpose - its int8 variant crashes the engine on this stack, which has no triton (see EK 4 and EK 5 in the research notes). Does not use a negative prompt.",
       "files": [
         {
           "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors",

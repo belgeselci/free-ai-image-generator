@@ -821,10 +821,19 @@ Native Windows ROCm bir kart ailesinde bozulursa ya da AMD Windows desteğini ge
 
 ---
 
-# EK 4: int8 ROCm/Windows'ta motoru çöküyor (26 Temmuz 2026)
+# EK 4: int8, bizim yığınımızda motoru çöküyor (26 Temmuz 2026)
 
-**Bulgu: int8 kuantize modeller ROCm/Windows'ta kullanılamaz. Hata vermiyorlar —
-süreci komple düşürüyorlar.**
+**Bulgu: int8 kuantize modeller ComfyUI'nin AMD portable yığınında kullanılamaz.
+Hata vermiyorlar — süreci komple düşürüyorlar.**
+
+> ⚠️ **Kapsam düzeltmesi (aynı gün, EK 5'ten sonra):** Bu bulgu "ROCm/Windows'ta
+> int8 çalışmaz" diye genelleştirilmemeli. Bizim kurulumumuzda **triton yok**
+> (`comfy_kitchen backend triton: available: False, ImportError: No module named
+> 'triton'`), o yüzden int8 yolu `torch._int_mm`'e düşüyor ve orada fault veriyor.
+> Triton kurulu bir yığında `comfy_kitchen` muhtemelen triton çekirdeğini
+> kullanır. Nitekim `patientx-cfz/comfyui-rocm` (triton kuruyor) int8'in fp8'den
+> **%25-40 hızlı** olduğunu bildiriyor — bizim ölçtüğümüzün tersi. Doğru ifade:
+> *triton'suz portable yığında int8 çöküyor.*
 
 Z-Image Turbo'nun `z_image_turbo_int8_convrot` varyantı denendiğinde motor
 `0xC0000005` (access violation) ile çöktü. Python traceback'i değil, native yığın:
@@ -882,6 +891,69 @@ eksik değil, çöküyor.
 Kataloğa kuantize bir model eklerken **gerçek üretim testi yapılmadan
 kabul edilmemeli.** Model yüklenmesi ve örnekleyicinin başlaması yeterli sinyal değil —
 bu çöküş tam olarak örnekleyicinin ilk adımında, `0/8` göstergesinde oldu.
+
+---
+
+# EK 5: `patientx-cfz/comfyui-rocm` incelemesi (26 Temmuz 2026)
+
+Bizim sihirbazın AMD'ye özel muadili. İncelenme sebebi: ya benimseyecek bir şey
+bulmak, ya da farkımızı netleştirmek. İkisi de oldu.
+
+## Kapsam farkı
+
+| | comfyui-rocm | bu proje |
+|---|---|---|
+| Platform | **Sadece Windows** | Windows, Linux, macOS |
+| Ekran kartı | **Sadece AMD** (GCN5/Vega → RDNA4) | NVIDIA, AMD, Intel, Apple, CPU |
+| Kapsam | Kurulumcu + başlatıcı | Uygulamanın kendisi |
+| Model indirme | Yok — *"copy them into your `models/checkpoints` folder"* | Lisans bilgisiyle katalog, 4 mimari |
+| Dil | Tek | Altı |
+
+RDNA2 ve daha eskisini de destekliyor olması dikkat çekici — bizim ROCm-Windows
+yolunun kapsamadığı kartlar. Bunu TheRock paketleriyle yapıyor. Bizim
+`backends.json`'da RDNA3 altı Windows AMD kartları CPU'ya düşüyor; oradaki
+kullanıcı için o repoya yönlendirmek dürüst bir seçenek olabilir.
+
+## Benimsenmeye değer olan: attention paketleri
+
+Kurulumuna **triton, sage-attention, flash-attention, bitsandbytes** dahil ediyor
+ve *"Flash Attention is now available for all RDNA GPUs"* diyor.
+
+Bizim kurulumumuzda **hiçbiri yok** — doğrudan kontrol edildi:
+
+```
+triton: yok   sageattention: yok   flash_attn: yok   bitsandbytes: yok
+[INFO] Using pytorch attention          <- temel yol
+[INFO] Found comfy_kitchen backend triton: {'available': False,
+        'unavailable_reason': "ImportError: No module named 'triton'"}
+```
+
+Bu, Z-Image'ın **19 sn/adım** yapmasının muhtemel açıklaması. Araştırmanın
+birinci turu da ROCm-Windows'ta attention çekirdeklerinin Linux'un gerisinde
+kaldığını, Sage Attention'ın çalışmadığını söylüyordu (EK 1, 2b) — ama o zaman
+"kurulabilir" olduğunu bilmiyorduk.
+
+## Neden şimdi denenmedi
+
+Denenmesi gereken şey belli: portable'ın `python_embeded`'ına triton ve
+flash-attention kurup Z-Image'ı yeniden ölçmek. Yapılmadı, çünkü:
+
+1. **Doğrulanmış bir kurulumu riske atıyor.** Şu anki kurulum dört model
+   mimarisinde çalışıyor durumda ve bu değerli. Windows+ROCm için triton paketinin
+   doğru adı ve kaynağı belirsiz (`pytorch-triton-rocm` PyPI'da Windows tekerleği
+   sunmuyor); yanlış tekerlek çekmek çalışan yığını bozabilir
+2. **Ürün kararı gerektiriyor.** Sihirbaz bu paketleri kurmalı mı? Kurarsa kurulum
+   süresi ve kırılganlığı artar; kurmazsa hız masada kalır. Ölçmeden karar verilemez
+
+## Yapılacaklar (denenirse)
+
+- [ ] `patientx-cfz/comfyui-rocm`'un `install.bat`'ini okuyup triton ve
+      flash-attention'ı **hangi kaynaktan** kurduğunu çıkar (README söylemiyor)
+- [ ] Portable'ın kopyasında dene, aslında değil
+- [ ] Z-Image'ı 8 adım / 1024²'de yeniden ölç (temel: 19 sn/adım, 186 sn)
+- [ ] int8 varyantını yeniden dene — triton varsa çökmeyebilir (EK 4 düzeltmesi)
+- [ ] Kazanç anlamlıysa: sihirbaza opsiyonel "hız paketleri" adımı olarak eklenmesi
+      tartışılsın
 
 ---
 

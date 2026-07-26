@@ -1,23 +1,19 @@
 {
   "app.title": "Render",
   "app.tagline": "Generación local de imágenes con IA, en tu propia GPU",
-
   "nav.generate": "Generar",
   "nav.queue": "Cola",
   "nav.gallery": "Galería",
   "nav.setup": "Instalación",
   "nav.guide": "Guía",
   "nav.about": "Acerca de",
-
   "lang.label": "Idioma",
   "theme.toggle": "Tema",
   "theme.dark": "Oscuro",
   "theme.light": "Claro",
-
   "status.connected": "Motor conectado",
   "status.disconnected": "Motor apagado",
   "status.checking": "Comprobando…",
-
   "common.ok": "Aceptar",
   "common.cancel": "Cancelar",
   "common.close": "Cerrar",
@@ -31,16 +27,15 @@
   "common.browse": "Examinar…",
   "common.yes": "Sí",
   "common.no": "No",
-
   "size.square": "cuadrado",
   "size.portrait": "vertical",
   "size.landscape": "horizontal",
   "size.wide": "panorámico",
-
   "gen.prompts_label": "Prompts",
   "gen.prompts_hint": "Un prompt por línea. Cada línea se convierte en un trabajo.",
   "gen.negative_label": "Prompt negativo",
   "gen.negative_hint": "Lo que no quieres ver. Déjalo vacío para usar el valor por defecto.",
+  "gen.negative_unused": "Este modelo no usa prompt negativo.",
   "gen.size_label": "Tamaño",
   "gen.steps_label": "Pasos",
   "gen.steps_hint": "Más pasos dan más detalle y tardan más.",
@@ -56,7 +51,6 @@
   "gen.warn_no_prompt": "Escribe al menos un prompt.",
   "gen.warn_no_model": "Ningún modelo seleccionado",
   "gen.warn_no_model_body": "El motor no tiene un modelo utilizable. Abre la pestaña Instalación.",
-
   "queue.title": "Cola",
   "queue.empty": "La cola está vacía. Añade prompts desde la pestaña Generar.",
   "queue.start": "Iniciar cola",
@@ -81,12 +75,10 @@
   "queue.err_submit": "El motor rechazó el trabajo",
   "queue.err_no_image": "No llegó ninguna imagen",
   "queue.err_timeout": "Se agotó el tiempo esperando al motor",
-
   "gallery.empty": "Todavía no hay imágenes.",
   "gallery.count": "{count} imágenes",
   "gallery.refresh": "Actualizar",
   "gallery.open_image_folder": "Abrir la carpeta de imágenes",
-
   "setup.title": "Instalación",
   "setup.intro": "Render es un cliente. Necesita un motor (ComfyUI) y un modelo para hacer el trabajo real. Esta pestaña instala ambos.",
   "setup.rescan": "Volver a comprobar",
@@ -97,17 +89,14 @@
   "setup.gpu_backend": "Backend recomendado",
   "setup.gpu_arch": "Arquitectura",
   "setup.gpu_unsupported_note": "Ningún backend de GPU sirve para esta tarjeta, así que la generación usará la CPU. Funciona, pero cuenta con minutos por imagen en lugar de segundos.",
-
   "setup.step_python": "Python",
   "setup.step_engine": "Motor (ComfyUI)",
   "setup.step_torch": "PyTorch ({backend})",
   "setup.step_model": "Modelo",
-
   "setup.state_ok": "Listo",
   "setup.state_missing": "Falta",
   "setup.state_unknown": "Aún no se puede comprobar",
   "setup.state_busy": "Trabajando…",
-
   "setup.python_ok": "Python {version} en ejecución",
   "setup.python_too_old": "Python {version} es demasiado antiguo. Se necesita {required}.",
   "setup.python_too_new": "Todavía no hay paquetes de PyTorch para Python {version}. Usa {required}.",
@@ -121,14 +110,12 @@
   "setup.model_found": "Encontrado: {names}",
   "setup.model_missing": "Ningún modelo instalado",
   "setup.model_unknown": "Inicia el motor para comprobarlo",
-
   "setup.install_engine": "Instalar el motor",
   "setup.start_engine": "Iniciar el motor",
   "setup.stop_engine": "Detener el motor",
   "setup.pick_folder": "Elegir una instalación existente…",
   "setup.download_model": "Descargar modelo",
   "setup.open_download_page": "Abrir la página de descarga",
-
   "setup.model_picker_title": "Elige un modelo",
   "setup.model_license": "Licencia",
   "setup.model_size": "Tamaño de descarga",
@@ -138,12 +125,10 @@
   "setup.model_commercial_no": "Solo uso no comercial",
   "setup.model_recommended": "Recomendado",
   "setup.model_license_warning": "Las licencias de los modelos no son nuestras para concederlas. Lee la licencia antes de usar lo que generes.",
-
   "setup.confirm_title": "¿Iniciar la descarga?",
   "setup.confirm_body": "Se descargarán unos {size} y hace falta conexión a internet. Puedes cancelar en cualquier momento.",
   "setup.confirm_disk": "Espacio libre en el disco de destino: {free}",
   "setup.confirm_disk_low": "No hay suficiente espacio libre. Se necesitan unos {needed} y hay {free}.",
-
   "setup.progress_probe": "Comprobando qué hay instalado…",
   "setup.progress_download": "Descargando {what}… {percent}% ({done} de {total})",
   "setup.progress_extract": "Extrayendo {what}…",
@@ -156,10 +141,8 @@
   "setup.cancelled": "Cancelado. No se ha dejado nada a medio instalar.",
   "setup.failed": "Falló: {reason}",
   "setup.failed_hint": "La pestaña Guía explica los pasos manuales.",
-
   "setup.manual_title": "Comando de instalación manual",
   "setup.manual_hint": "Si la instalación automática falla, ejecuta esto tú mismo:",
-
   "guide.title": "Guía",
   "guide.how_it_works_h": "Cómo funciona",
   "guide.how_it_works_b": "Render es la interfaz. La generación de imágenes ocurre en ComfyUI, que se ejecuta en tu propia máquina y usa tu tarjeta gráfica. Nada de lo que escribes o generas sale de tu ordenador.",
@@ -175,14 +158,12 @@
   "guide.troubleshoot_b": "Si el punto de estado está en rojo, el motor no se está ejecutando: inícialo desde la pestaña Instalación. Si las imágenes parecen ruido, el problema suele ser el prompt, no los ajustes. Si el motor no arranca, la pestaña Instalación muestra el comando exacto para ejecutarlo a mano.",
   "guide.privacy_h": "Privacidad",
   "guide.privacy_b": "Los prompts y las imágenes se quedan en tu disco. El único tráfico de red es descargar el motor y los modelos, y solo cuando tú lo pides.",
-
   "about.version": "Versión {version}",
   "about.license": "Licencia MIT. Libre de usar, modificar y redistribuir.",
   "about.engine_note": "La generación de imágenes la hace ComfyUI, que tiene su propia licencia. Los modelos también tienen la suya.",
   "about.source": "Código fuente",
   "about.report_issue": "Informar de un problema",
   "about.translations": "Las traducciones son contribuciones de la comunidad. Las correcciones son bienvenidas.",
-
   "backend.nvidia_cuda.notes": "Requiere un controlador NVIDIA reciente. No hace falta el kit CUDA — viene dentro del paquete de PyTorch.",
   "backend.nvidia_cuda_legacy.notes": "Para las series GeForce GTX 900 y 10 y la Titan V. Las compilaciones CUDA nuevas dejaron de dar soporte a estas tarjetas.",
   "backend.amd_rocm_windows.notes": "AMD ROCm para Windows, solo RDNA 3 y posteriores. Requiere un controlador Adrenalin actual. Solo inferencia — en Windows no hay soporte de entrenamiento.",

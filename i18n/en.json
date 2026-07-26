@@ -1,23 +1,19 @@
 {
   "app.title": "Render",
   "app.tagline": "Local AI image generation, on your own GPU",
-
   "nav.generate": "Generate",
   "nav.queue": "Queue",
   "nav.gallery": "Gallery",
   "nav.setup": "Setup",
   "nav.guide": "Guide",
   "nav.about": "About",
-
   "lang.label": "Language",
   "theme.toggle": "Theme",
   "theme.dark": "Dark",
   "theme.light": "Light",
-
   "status.connected": "Engine connected",
   "status.disconnected": "Engine offline",
   "status.checking": "Checking…",
-
   "common.ok": "OK",
   "common.cancel": "Cancel",
   "common.close": "Close",
@@ -31,16 +27,15 @@
   "common.browse": "Browse…",
   "common.yes": "Yes",
   "common.no": "No",
-
   "size.square": "square",
   "size.portrait": "portrait",
   "size.landscape": "landscape",
   "size.wide": "wide",
-
   "gen.prompts_label": "Prompts",
   "gen.prompts_hint": "One prompt per line. Every line becomes its own job.",
   "gen.negative_label": "Negative prompt",
   "gen.negative_hint": "What you do not want to see. Leave empty for the default.",
+  "gen.negative_unused": "This model does not use a negative prompt.",
   "gen.size_label": "Size",
   "gen.steps_label": "Steps",
   "gen.steps_hint": "More steps means more detail and more time.",
@@ -56,7 +51,6 @@
   "gen.warn_no_prompt": "Write at least one prompt.",
   "gen.warn_no_model": "No model selected",
   "gen.warn_no_model_body": "The engine has no usable model. Open the Setup tab.",
-
   "queue.title": "Queue",
   "queue.empty": "Queue is empty. Add prompts from the Generate tab.",
   "queue.start": "Start queue",
@@ -81,12 +75,10 @@
   "queue.err_submit": "Engine rejected the job",
   "queue.err_no_image": "No image came back",
   "queue.err_timeout": "Timed out waiting for the engine",
-
   "gallery.empty": "No images yet.",
   "gallery.count": "{count} images",
   "gallery.refresh": "Refresh",
   "gallery.open_image_folder": "Open images folder",
-
   "setup.title": "Setup",
   "setup.intro": "Render is a client. It needs an engine (ComfyUI) and a model to do the actual work. This tab installs both.",
   "setup.rescan": "Re-check",
@@ -97,17 +89,14 @@
   "setup.gpu_backend": "Recommended backend",
   "setup.gpu_arch": "Architecture",
   "setup.gpu_unsupported_note": "No GPU backend matches this card, so generation will run on the CPU. It works, but expect minutes per image instead of seconds.",
-
   "setup.step_python": "Python",
   "setup.step_engine": "Engine (ComfyUI)",
   "setup.step_torch": "PyTorch ({backend})",
   "setup.step_model": "Model",
-
   "setup.state_ok": "Ready",
   "setup.state_missing": "Missing",
   "setup.state_unknown": "Cannot check yet",
   "setup.state_busy": "Working…",
-
   "setup.python_ok": "Running Python {version}",
   "setup.python_too_old": "Python {version} is too old. {required} is required.",
   "setup.python_too_new": "Python {version} has no PyTorch wheels yet. Use {required}.",
@@ -121,14 +110,12 @@
   "setup.model_found": "Found: {names}",
   "setup.model_missing": "No model installed",
   "setup.model_unknown": "Start the engine to check",
-
   "setup.install_engine": "Install engine",
   "setup.start_engine": "Start engine",
   "setup.stop_engine": "Stop engine",
   "setup.pick_folder": "Choose an existing install…",
   "setup.download_model": "Download model",
   "setup.open_download_page": "Open download page",
-
   "setup.model_picker_title": "Choose a model",
   "setup.model_license": "License",
   "setup.model_size": "Download size",
@@ -138,12 +125,10 @@
   "setup.model_commercial_no": "Non-commercial use only",
   "setup.model_recommended": "Recommended",
   "setup.model_license_warning": "Model licenses are not ours to grant. Read the license before you use what you generate.",
-
   "setup.confirm_title": "Start download?",
   "setup.confirm_body": "This downloads about {size} and needs an internet connection. You can cancel at any time.",
   "setup.confirm_disk": "Free space on the target drive: {free}",
   "setup.confirm_disk_low": "Not enough free disk space. Needs about {needed}, {free} available.",
-
   "setup.progress_probe": "Checking what is already installed…",
   "setup.progress_download": "Downloading {what}… {percent}% ({done} of {total})",
   "setup.progress_extract": "Extracting {what}…",
@@ -156,10 +141,8 @@
   "setup.cancelled": "Cancelled. Nothing was left half-installed.",
   "setup.failed": "Failed: {reason}",
   "setup.failed_hint": "The Guide tab lists the manual steps for this.",
-
   "setup.manual_title": "Manual install command",
   "setup.manual_hint": "If the automatic install fails, run this yourself:",
-
   "guide.title": "Guide",
   "guide.how_it_works_h": "How this works",
   "guide.how_it_works_b": "Render is the front end. The actual image generation happens in ComfyUI, which runs on your own machine and uses your graphics card. Nothing you type or generate leaves your computer.",
@@ -175,14 +158,12 @@
   "guide.troubleshoot_b": "If the status dot is red, the engine is not running: start it from the Setup tab. If images look like noise, the prompt is usually the problem, not the settings. If the engine will not start, the Setup tab shows the exact command to run by hand.",
   "guide.privacy_h": "Privacy",
   "guide.privacy_b": "Prompts and images stay on your disk. The only network traffic is downloading the engine and models, and only when you ask for it.",
-
   "about.version": "Version {version}",
   "about.license": "MIT licensed. Free to use, modify and redistribute.",
   "about.engine_note": "Image generation is done by ComfyUI, which has its own license. Models have their own licenses too.",
   "about.source": "Source code",
   "about.report_issue": "Report a problem",
   "about.translations": "Translations are community contributions. Corrections are welcome.",
-
   "backend.nvidia_cuda.notes": "Needs a recent NVIDIA driver. The CUDA toolkit is not required — it ships inside the PyTorch package.",
   "backend.nvidia_cuda_legacy.notes": "For GeForce GTX 900 and 10 series and Titan V. Newer CUDA builds dropped support for these cards.",
   "backend.amd_rocm_windows.notes": "AMD ROCm for Windows, RDNA 3 and newer only. Needs a current Adrenalin driver. Inference only — training is not supported on Windows.",

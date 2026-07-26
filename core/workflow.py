@@ -170,6 +170,18 @@ REQUIRED_ROLES: dict[str, tuple[str, ...]] = {
     "flux2": ("unet", "clip", "vae"),
 }
 
+#: Whether an architecture does anything with a negative prompt. False means the
+#: UI should say so rather than leaving the user typing into a field that is
+#: silently discarded.
+USES_NEGATIVE: dict[str, bool] = {
+    "checkpoint": True,
+    "flux2": False,
+}
+
+
+def uses_negative(architecture: str) -> bool:
+    return USES_NEGATIVE.get(architecture, True)
+
 
 def supported() -> tuple[str, ...]:
     return tuple(BUILDERS)

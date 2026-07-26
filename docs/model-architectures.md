@@ -94,10 +94,18 @@ Notes:
   be a change in behaviour from upstream's own template, not a free win — test
   before doing it.
 - `SamplerCustomAdvanced` has two LATENT outputs; take `[0]`.
-- The template's values are for the **base** variant: `steps=20`, `cfg=5`.
-  The distilled variant (`flux-2-klein-4b.safetensors`) is a 4-step model and
-  wants a much lower cfg. Two entries in `models.json`, or per-model defaults,
-  rather than one set of numbers.
+- **Base and distilled want different numbers.** The template ships two
+  subgraph definitions, one per variant, and they disagree on exactly the two
+  values that matter:
+
+  | Variant | File | Steps | CFG |
+  |---|---|---|---|
+  | base | `flux-2-klein-base-4b.safetensors` | 20 | 5 |
+  | distilled | `flux-2-klein-4b.safetensors` | 4 | 1 |
+
+  Same graph, same sampler (`euler`). This is why `cfg` is carried per model in
+  `models.json` (`default_cfg`) rather than hard-coded in the builder: a
+  builder is per *architecture*, and these two share one.
 - The template references bf16 files (`flux-2-klein-base-4b.safetensors`,
   `qwen_3_4b.safetensors`). The fp8 variants in our catalogue are the same
   graph with different filenames.

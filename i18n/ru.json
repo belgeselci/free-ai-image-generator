@@ -1,23 +1,19 @@
 {
   "app.title": "Render",
   "app.tagline": "Локальная генерация изображений ИИ на вашей видеокарте",
-
   "nav.generate": "Создать",
   "nav.queue": "Очередь",
   "nav.gallery": "Галерея",
   "nav.setup": "Установка",
   "nav.guide": "Руководство",
   "nav.about": "О программе",
-
   "lang.label": "Язык",
   "theme.toggle": "Тема",
   "theme.dark": "Тёмная",
   "theme.light": "Светлая",
-
   "status.connected": "Движок подключён",
   "status.disconnected": "Движок выключен",
   "status.checking": "Проверка…",
-
   "common.ok": "ОК",
   "common.cancel": "Отмена",
   "common.close": "Закрыть",
@@ -31,16 +27,15 @@
   "common.browse": "Обзор…",
   "common.yes": "Да",
   "common.no": "Нет",
-
   "size.square": "квадрат",
   "size.portrait": "вертикально",
   "size.landscape": "горизонтально",
   "size.wide": "широко",
-
   "gen.prompts_label": "Запросы",
   "gen.prompts_hint": "Один запрос на строку. Каждая строка становится отдельным заданием.",
   "gen.negative_label": "Негативный запрос",
   "gen.negative_hint": "Чего вы не хотите видеть. Оставьте пустым для значения по умолчанию.",
+  "gen.negative_unused": "Эта модель не использует негативный запрос.",
   "gen.size_label": "Размер",
   "gen.steps_label": "Шаги",
   "gen.steps_hint": "Больше шагов — больше детализации и больше времени.",
@@ -56,7 +51,6 @@
   "gen.warn_no_prompt": "Напишите хотя бы один запрос.",
   "gen.warn_no_model": "Модель не выбрана",
   "gen.warn_no_model_body": "У движка нет пригодной модели. Откройте вкладку «Установка».",
-
   "queue.title": "Очередь",
   "queue.empty": "Очередь пуста. Добавьте запросы на вкладке «Создать».",
   "queue.start": "Запустить очередь",
@@ -81,12 +75,10 @@
   "queue.err_submit": "Движок отклонил задание",
   "queue.err_no_image": "Изображение не получено",
   "queue.err_timeout": "Истекло время ожидания движка",
-
   "gallery.empty": "Изображений ещё нет.",
   "gallery.count": "изображений: {count}",
   "gallery.refresh": "Обновить",
   "gallery.open_image_folder": "Открыть папку с изображениями",
-
   "setup.title": "Установка",
   "setup.intro": "Render — это клиент. Для реальной работы ему нужен движок (ComfyUI) и модель. Эта вкладка устанавливает и то, и другое.",
   "setup.rescan": "Проверить снова",
@@ -97,17 +89,14 @@
   "setup.gpu_backend": "Рекомендуемый бэкенд",
   "setup.gpu_arch": "Архитектура",
   "setup.gpu_unsupported_note": "Для этой карты нет подходящего бэкенда, поэтому генерация пойдёт на процессоре. Работать будет, но ждите минуты на изображение, а не секунды.",
-
   "setup.step_python": "Python",
   "setup.step_engine": "Движок (ComfyUI)",
   "setup.step_torch": "PyTorch ({backend})",
   "setup.step_model": "Модель",
-
   "setup.state_ok": "Готово",
   "setup.state_missing": "Отсутствует",
   "setup.state_unknown": "Пока нельзя проверить",
   "setup.state_busy": "Выполняется…",
-
   "setup.python_ok": "Запущен Python {version}",
   "setup.python_too_old": "Python {version} слишком старый. Требуется {required}.",
   "setup.python_too_new": "Для Python {version} пакетов PyTorch пока нет. Используйте {required}.",
@@ -121,14 +110,12 @@
   "setup.model_found": "Найдено: {names}",
   "setup.model_missing": "Модели не установлены",
   "setup.model_unknown": "Запустите движок для проверки",
-
   "setup.install_engine": "Установить движок",
   "setup.start_engine": "Запустить движок",
   "setup.stop_engine": "Остановить движок",
   "setup.pick_folder": "Выбрать существующую установку…",
   "setup.download_model": "Скачать модель",
   "setup.open_download_page": "Открыть страницу загрузки",
-
   "setup.model_picker_title": "Выбор модели",
   "setup.model_license": "Лицензия",
   "setup.model_size": "Размер загрузки",
@@ -138,12 +125,10 @@
   "setup.model_commercial_no": "Только некоммерческое использование",
   "setup.model_recommended": "Рекомендуется",
   "setup.model_license_warning": "Лицензии на модели выдаём не мы. Прочитайте лицензию перед использованием созданного.",
-
   "setup.confirm_title": "Начать загрузку?",
   "setup.confirm_body": "Будет загружено около {size}, нужен интернет. Отменить можно в любой момент.",
   "setup.confirm_disk": "Свободно на целевом диске: {free}",
   "setup.confirm_disk_low": "Недостаточно места на диске. Нужно около {needed}, свободно {free}.",
-
   "setup.progress_probe": "Проверяем, что уже установлено…",
   "setup.progress_download": "Загрузка {what}… {percent}% ({done} из {total})",
   "setup.progress_extract": "Распаковка {what}…",
@@ -156,10 +141,8 @@
   "setup.cancelled": "Отменено. Незавершённой установки не осталось.",
   "setup.failed": "Не удалось: {reason}",
   "setup.failed_hint": "Ручные шаги описаны на вкладке «Руководство».",
-
   "setup.manual_title": "Команда для установки вручную",
   "setup.manual_hint": "Если автоматическая установка не удалась, выполните это сами:",
-
   "guide.title": "Руководство",
   "guide.how_it_works_h": "Как это работает",
   "guide.how_it_works_b": "Render — это интерфейс. Сама генерация изображений идёт в ComfyUI, который работает на вашей машине и использует вашу видеокарту. Ничто из написанного и созданного не покидает ваш компьютер.",
@@ -175,14 +158,12 @@
   "guide.troubleshoot_b": "Красная точка состояния означает, что движок не запущен: запустите его на вкладке «Установка». Если изображения похожи на шум, дело обычно в запросе, а не в настройках. Если движок не запускается, вкладка «Установка» показывает точную команду для запуска вручную.",
   "guide.privacy_h": "Приватность",
   "guide.privacy_b": "Запросы и изображения остаются на вашем диске. Единственный сетевой трафик — загрузка движка и моделей, и только когда вы сами её запросите.",
-
   "about.version": "Версия {version}",
   "about.license": "Лицензия MIT. Можно свободно использовать, изменять и распространять.",
   "about.engine_note": "Генерацию изображений выполняет ComfyUI со своей собственной лицензией. У моделей тоже свои лицензии.",
   "about.source": "Исходный код",
   "about.report_issue": "Сообщить о проблеме",
   "about.translations": "Переводы сделаны сообществом. Исправления приветствуются.",
-
   "backend.nvidia_cuda.notes": "Нужен свежий драйвер NVIDIA. CUDA Toolkit не требуется — он входит в пакет PyTorch.",
   "backend.nvidia_cuda_legacy.notes": "Для GeForce GTX серий 900 и 10 и Titan V. Новые сборки CUDA перестали поддерживать эти карты.",
   "backend.amd_rocm_windows.notes": "AMD ROCm для Windows, только RDNA 3 и новее. Нужен актуальный драйвер Adrenalin. Только вывод — обучение в Windows не поддерживается.",

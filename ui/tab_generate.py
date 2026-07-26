@@ -44,11 +44,13 @@ class GenerateTab:
         widgets.label(body, theme, t("gen.negative_label"), weight="bold").pack(
             anchor="w", pady=(18, 0)
         )
-        widgets.label(body, theme, t("gen.negative_hint"), muted=True, size=9).pack(
-            anchor="w", pady=(2, 8)
+        self._negative_hint = widgets.label(
+            body, theme, t("gen.negative_hint"), muted=True, size=9, wrap=780
         )
+        self._negative_hint.pack(anchor="w", pady=(2, 8))
         self._negative.set(app.cfg["negative"] or "")
-        widgets.entry(body, theme, self._negative).pack(fill="x", ipady=6)
+        self._negative_entry = widgets.entry(body, theme, self._negative)
+        self._negative_entry.pack(fill="x", ipady=6)
 
         # Settings row -----------------------------------------------------
         row = tk.Frame(body, bg=theme["surface"])
@@ -169,10 +171,32 @@ class GenerateTab:
             self._model.configure(values=[placeholder], state="disabled")
             self._model.set(placeholder)
 
+        self._sync_negative_state()
+
     def _selected_choice(self):
         if self._model is None or not self._model.winfo_exists():
             return None
         return getattr(self, "_by_label", {}).get(self._model.get())
+
+    def _sync_negative_state(self) -> None:
+        """Say so when the chosen model ignores the negative prompt.
+
+        FLUX.2 feeds an empty string to its negative encoder by design. Leaving
+        the field live would invite the user to type something that is silently
+        thrown away.
+        """
+        entry = getattr(self, "_negative_entry", None)
+        hint = getattr(self, "_negative_hint", None)
+        if entry is None or not entry.winfo_exists():
+            return
+
+        choice = self._selected_choice()
+        used = choice is None or workflow.uses_negative(choice.architecture)
+        entry.configure(state="normal" if used else "disabled")
+        if hint is not None and hint.winfo_exists():
+            hint.configure(
+                text=self.app.t("gen.negative_hint" if used else "gen.negative_unused")
+            )
 
     def _on_model_selected(self, _event=None) -> None:
         """Pull in the model's own defaults.
@@ -181,6 +205,7 @@ class GenerateTab:
         steps, FLUX.2 klein is a 4-step model — so keeping the previous number
         after a switch would quietly produce a slow or poor result.
         """
+        self._sync_negative_state()
         choice = self._selected_choice()
         if choice is None:
             return
@@ -231,6 +256,7 @@ class GenerateTab:
             model=choice.primary,
             files=dict(choice.files),
             architecture=choice.architecture,
+            cfg=choice.default_cfg,
             count=self._count.get(),
             linked=bool(self._linked.get()),
         )

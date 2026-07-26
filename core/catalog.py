@@ -36,6 +36,9 @@ class ModelChoice:
     files: dict[str, str]          # role -> filename as the engine names it
     default_steps: int | None = None
     default_size: tuple[int, int] | None = None
+    #: Guidance scale. Not cosmetic across variants: FLUX.2 klein wants 5 as a
+    #: base model and 1 distilled, and the wrong one washes the image out.
+    default_cfg: float | None = None
     from_catalog: bool = False
 
     @property
@@ -153,6 +156,7 @@ def resolve_installed(client) -> list[ModelChoice]:
                 files=files,
                 default_steps=entry.get("default_steps"),
                 default_size=(tuple(size) if isinstance(size, list) and len(size) == 2 else None),
+                default_cfg=entry.get("default_cfg"),
                 from_catalog=True,
             )
         )

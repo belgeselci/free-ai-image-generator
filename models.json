@@ -1,34 +1,75 @@
 {
   "schema": 1,
-  "updated": "2026-07-24",
+  "updated": "2026-07-26",
   "research": "docs/gpu-backend-research-2026-07-24.md",
   "_comment": [
     "Models the setup wizard can install.",
     "",
-    "Only models this app can actually *run* are listed in 'models'. Running a",
-    "model means two things: the weights download without an account, and we",
-    "have a workflow graph for its architecture. Candidates that clear the",
-    "first bar but not the second are parked in 'candidates' below, with what",
-    "is missing spelled out — that list is the to-do for anyone who wants to",
-    "add an architecture. See CONTRIBUTING.md.",
+    "An entry only belongs in 'models' once it clears three bars: the weights",
+    "download without an account, a workflow builder exists for its graph, and",
+    "somebody has generated a real image with it. Entries that clear the first",
+    "bar but not all three are parked in 'candidates' with a 'blocked_on' note",
+    "saying what is left. See docs/model-architectures.md and CONTRIBUTING.md.",
     "",
-    "Never add a gated repository here. Gated repos return HTTP 401 to an",
-    "anonymous download and the wizard would fail halfway through a multi-GB",
-    "transfer. Check with https://huggingface.co/api/models/<id> and read the",
-    "'gated' field — do NOT probe with a README request, which returns 200",
-    "even for gated repos.",
+    "Never add a gated repository. Gated repos return HTTP 401 to an anonymous",
+    "download and the wizard would fail halfway through a multi-GB transfer.",
+    "Check with https://huggingface.co/api/models/<id> and read the 'gated'",
+    "field - do NOT probe with a README request, which returns 200 even for",
+    "gated repos.",
     "",
     "'commercial' is our reading of the license, not legal advice, and it is",
-    "shown to the user next to the license name so they can check for",
-    "themselves."
+    "shown to the user next to the license name so they can check themselves.",
+    "",
+    "default_steps / default_cfg / default_size are per model, not per",
+    "architecture: FLUX.2 klein base and distilled share one graph and want 20",
+    "steps at cfg 5 and 4 steps at cfg 1 respectively."
   ],
 
   "models": [
     {
+      "id": "flux2-klein-4b-fp8",
+      "label": "FLUX.2 klein 4B (fp8)",
+      "graph": "flux2",
+      "recommended": true,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+      "commercial": true,
+      "gated": false,
+      "vram_gb": 9,
+      "default_steps": 4,
+      "default_cfg": 1.0,
+      "default_size": [1024, 1024],
+      "notes": "Distilled 4-step model, so it generates in a fraction of the time SDXL takes. Three files: the diffusion model, a Qwen3 text encoder and a VAE. Does not use a negative prompt.",
+      "not_on": ["darwin"],
+      "not_on_reason": "fp8 tensors exist on MPS but cannot compute, so every fp8 layer would silently fall back to the CPU.",
+      "files": [
+        {
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors",
+          "dest": "diffusion_models",
+          "name": "flux-2-klein-4b-fp8.safetensors",
+          "size_mb": 4070,
+          "sha256": null
+        },
+        {
+          "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors",
+          "dest": "text_encoders",
+          "name": "qwen_3_4b_fp4_flux2.safetensors",
+          "size_mb": 3850,
+          "sha256": null
+        },
+        {
+          "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+          "dest": "vae",
+          "name": "flux2-vae.safetensors",
+          "size_mb": 340,
+          "sha256": null
+        }
+      ]
+    },
+    {
       "id": "sdxl-base-1.0",
       "label": "Stable Diffusion XL 1.0",
       "graph": "checkpoint",
-      "recommended": true,
       "license": "CreativeML OpenRAIL++-M",
       "license_url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md",
       "commercial": true,
@@ -36,7 +77,7 @@
       "vram_gb": 10,
       "default_steps": 24,
       "default_size": [1024, 1024],
-      "notes": "All-in-one checkpoint, no separate text encoder or VAE. The widest LoRA and ControlNet ecosystem of any open model. This is the 0.9-VAE variant, which is what ComfyUI's own README points at: the VAE baked into the original 1.0 release produces artifacts in fp16.",
+      "notes": "All-in-one checkpoint, no separate text encoder or VAE. Slower than FLUX.2 klein, but it has the widest LoRA and ControlNet ecosystem of any open model and it runs everywhere, including Apple Silicon. This is the 0.9-VAE variant, which is what ComfyUI's own README points at: the VAE baked into the original 1.0 release produces artifacts in fp16.",
       "files": [
         {
           "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0_0.9vae.safetensors",
@@ -51,24 +92,6 @@
 
   "candidates": [
     {
-      "id": "flux2-klein-4b-fp8",
-      "label": "FLUX.2 klein 4B (fp8)",
-      "license": "Apache-2.0",
-      "commercial": true,
-      "gated": false,
-      "vram_gb": 9,
-      "default_steps": 4,
-      "download_mb": 8260,
-      "blocked_on": "Needs a 'flux2' workflow graph: UNETLoader + CLIPLoader + VAELoader as three separate files, and FLUX guidance instead of a negative prompt. Verified downloadable without an account, including from the vendor repo.",
-      "not_on": ["darwin"],
-      "not_on_reason": "fp8 tensors exist on MPS but cannot compute, so every fp8 layer silently falls back to the CPU.",
-      "files": [
-        { "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors", "dest": "diffusion_models", "size_mb": 4070 },
-        { "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors", "dest": "text_encoders", "size_mb": 3850 },
-        { "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors", "dest": "vae", "size_mb": 340 }
-      ]
-    },
-    {
       "id": "hidream-o1-image-fp8",
       "label": "HiDream-O1-Image (fp8)",
       "license": "MIT",
@@ -77,7 +100,7 @@
       "vram_gb": 10,
       "default_steps": 28,
       "download_mb": 17130,
-      "blocked_on": "Single-file checkpoint but needs a separate Gemma 4 text encoder, so the plain checkpoint graph is not enough. Cleanest license of any candidate.",
+      "blocked_on": "Needs a graph. Single-file checkpoint plus a separate Gemma 4 text encoder, so the plain checkpoint graph is not enough. Template ships as image_hidream_o1.json - extract it the way docs/model-architectures.md describes. Cleanest license of any candidate.",
       "not_on": ["darwin"],
       "not_on_reason": "fp8 compute is unavailable on MPS.",
       "files": [
@@ -94,7 +117,7 @@
       "vram_gb": 14,
       "default_steps": 8,
       "download_mb": 12650,
-      "blocked_on": "Split diffusion model + VAE + Qwen3 text encoder; needs its own graph. Most-downloaded permissive model of the set.",
+      "blocked_on": "Needs a graph, and a Qwen3 text encoder that is not in the file list below. Template ships as image_z_image_turbo.json. Most-downloaded permissive model of the set.",
       "files": [
         { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors", "dest": "diffusion_models", "size_mb": 12310 },
         { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors", "dest": "vae", "size_mb": 340 }
@@ -104,10 +127,10 @@
 
   "_rejected": {
     "_comment": "Deliberately not offered. Recorded so the reasoning is not lost.",
-    "black-forest-labs/FLUX.1-dev": "Gated — anonymous download returns 401. Also non-commercial.",
+    "black-forest-labs/FLUX.1-dev": "Gated - anonymous download returns 401. Also non-commercial.",
     "black-forest-labs/FLUX.2-dev": "Gated, non-commercial, and 35 GB + an 18 GB text encoder.",
     "stabilityai/stable-diffusion-3.5-*": "Gated at the vendor repo. The Comfy-Org fp8 mirror is ungated but the license is revenue-capped.",
     "Comfy-Org/Krea-2": "License obliges whoever deploys it to implement content classifiers. Not something to hand a user via a download button.",
-    "Comfy-Org/Qwen-Image_ComfyUI": "Apache-2.0 and ungated, but fp8 is 20 GB plus a 9 GB encoder — over the 16 GB target without GGUF."
+    "Comfy-Org/Qwen-Image_ComfyUI": "Apache-2.0 and ungated, but fp8 is 20 GB plus a 9 GB encoder - over the 16 GB target without GGUF."
   }
 }

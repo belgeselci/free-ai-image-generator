@@ -43,6 +43,8 @@ class Job:
     #: Empty means "just ``model``, as a checkpoint".
     files: dict[str, str] = field(default_factory=dict)
     architecture: str = "checkpoint"
+    #: Guidance scale. ``None`` leaves the builder's own default alone.
+    cfg: float | None = None
     count: int = 1
     linked: bool = True
     status: str = PENDING
@@ -191,6 +193,7 @@ class JobRunner:
                         ", wide cinematic shot" if index == 0 else ", close-up shot"
                     )
 
+                tuning = {} if job.cfg is None else {"cfg": job.cfg}
                 graph = workflow.build(
                     job.architecture,
                     prompt=prompt,
@@ -200,6 +203,7 @@ class JobRunner:
                     steps=job.steps,
                     seed=seed,
                     files=job.files or {"checkpoint": job.model},
+                    **tuning,
                 )
                 path = self._generate(graph)
                 job.images.append(str(path))

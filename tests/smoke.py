@@ -169,6 +169,40 @@ def test_catalog() -> None:
             f"candidate {candidate['id']} explains what is missing",
         )
 
+    # A typo in `dest` would map to a role no builder knows, and the failure
+    # would only show up as a missing-role error at generation time.
+    for entry in models + catalog.candidates():
+        for spec in entry.get("files") or []:
+            folder = str(spec.get("dest") or "checkpoints")
+            check(
+                folder in catalog.FOLDER_ROLES,
+                f"{entry['id']} uses a known model folder ({folder})",
+            )
+
+    # Every installable model must supply the roles its architecture needs,
+    # otherwise it resolves to a choice that cannot build a graph.
+    for entry in models:
+        architecture = entry.get("graph")
+        needed = set(workflow.REQUIRED_ROLES.get(architecture, ()))
+        got = {
+            catalog.FOLDER_ROLES[str(spec.get("dest") or "checkpoints")][0]
+            for spec in entry.get("files") or []
+            if str(spec.get("dest") or "checkpoints") in catalog.FOLDER_ROLES
+        }
+        check(
+            needed <= got,
+            f"{entry['id']} supplies every role {architecture} needs "
+            f"(missing {sorted(needed - got)})",
+        )
+
+    for entry in models + catalog.candidates():
+        steps = entry.get("default_steps")
+        if steps is not None:
+            check(1 <= int(steps) <= 150, f"{entry['id']} default_steps is sane")
+        cfg = entry.get("default_cfg")
+        if cfg is not None:
+            check(0 < float(cfg) <= 30, f"{entry['id']} default_cfg is sane")
+
 
 def test_workflow() -> None:
     section("workflow")

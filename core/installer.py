@@ -20,6 +20,7 @@ import shutil
 import ssl
 import subprocess
 import threading
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -237,6 +238,9 @@ def _download(
         mode = "ab" if resumed else "wb"
         done = existing
         last_report = -1.0
+        window_bytes = 0
+        window_start = time.monotonic()
+        rate = 0.0
 
         with open(partial, mode) as handle:
             while True:
@@ -247,11 +251,17 @@ def _download(
                     break
                 handle.write(chunk)
                 done += len(chunk)
+                window_bytes += len(chunk)
 
                 # Report every 2 MiB rather than every chunk: the UI queue does
                 # not need a thousand updates for a 7 GB file.
                 if done - last_report >= 2 * _CHUNK or last_report < 0:
                     last_report = done
+                    elapsed = time.monotonic() - window_start
+                    if elapsed >= 1.0:
+                        rate = window_bytes / elapsed
+                        window_bytes = 0
+                        window_start = time.monotonic()
                     emit(
                         "status",
                         (
@@ -261,6 +271,12 @@ def _download(
                                 "percent": int(done * 100 / total) if total else 0,
                                 "done": fmt_bytes(done),
                                 "total": fmt_bytes(total) if total else "?",
+                                # Shown because a host that throttles to a
+                                # crawl is otherwise indistinguishable from a
+                                # large file, and the fix - cancel and start
+                                # again, which resumes - is not discoverable
+                                # without it.
+                                "rate": f"{fmt_bytes(rate)}/s" if rate else "…",
                             },
                         ),
                     )

@@ -15,6 +15,8 @@ class QueueTab:
         self.app = app
         self._list: widgets.ScrollFrame | None = None
         self._start_button: tk.Button | None = None
+        self._running_label: tk.Label | None = None
+        self._tick_id: str | None = None
 
     def build(self, parent: tk.Misc) -> tk.Widget:
         app = self.app
@@ -89,6 +91,7 @@ class QueueTab:
 
         for child in self._list.inner.winfo_children():
             child.destroy()
+        self._running_label = None
 
         if self._start_button is not None and self._start_button.winfo_exists():
             if app.runner.stopping:
@@ -173,10 +176,48 @@ class QueueTab:
                     padx=10,
                 ).pack(side="right", padx=(0, 10))
 
-            tk.Label(
+            status_label = tk.Label(
                 row,
                 text=status_text,
                 bg=theme["surface_alt"],
                 fg=colour,
                 font=theme.font(10, "bold"),
-            ).pack(side="right", padx=(14, 4))
+            )
+            status_label.pack(side="right", padx=(14, 4))
+
+            if job.status == job_state.RUNNING:
+                # Held so the clock can update this one label rather than
+                # rebuilding every row once a second.
+                self._running_label = status_label
+
+        self._schedule_tick()
+
+    # ── elapsed clock ────────────────────────────────────────────────────
+
+    def _schedule_tick(self) -> None:
+        """Tick the running job's clock. Generation can take minutes, and a
+        static "Generating…" gives no sign of whether anything is happening."""
+        app = self.app
+        if self._tick_id is not None:
+            try:
+                app.root.after_cancel(self._tick_id)
+            except Exception:
+                pass
+            self._tick_id = None
+        if any(job.status == job_state.RUNNING for job in app.runner.jobs):
+            self._tick_id = app.root.after(1000, self._tick)
+
+    def _tick(self) -> None:
+        self._tick_id = None
+        app = self.app
+        label = self._running_label
+        running = next(
+            (job for job in app.runner.jobs if job.status == job_state.RUNNING), None
+        )
+        if running is None or label is None or not label.winfo_exists():
+            return
+        label.configure(
+            text=f"{app.t('queue.status_running')}  "
+            f"{app.t('queue.elapsed', seconds=int(running.elapsed))}"
+        )
+        self._schedule_tick()

@@ -52,6 +52,12 @@ class Job:
     status: str = PENDING
     images: list[str] = field(default_factory=list)
     error: str = ""
+    #: ``time.monotonic()`` when this job started running, for the elapsed clock.
+    started_at: float | None = None
+
+    @property
+    def elapsed(self) -> float:
+        return 0.0 if self.started_at is None else time.monotonic() - self.started_at
 
 
 def safe_filename(name: str) -> str:
@@ -174,6 +180,7 @@ class JobRunner:
     def _run_job(self, job: Job) -> None:
         job.status = RUNNING
         job.error = ""
+        job.started_at = time.monotonic()
         self._emit("queue", None)
 
         base_seed = random.randint(0, 10**9)

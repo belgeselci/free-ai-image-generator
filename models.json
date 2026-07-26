@@ -100,7 +100,7 @@
       "vram_gb": 10,
       "default_steps": 28,
       "download_mb": 17130,
-      "blocked_on": "Needs a graph. Single-file checkpoint plus a separate Gemma 4 text encoder, so the plain checkpoint graph is not enough. Template ships as image_hidream_o1.json - extract it the way docs/model-architectures.md describes. Cleanest license of any candidate.",
+      "blocked_on": "Needs a graph, and it is the hardest of the three. Its template (image_hidream_o1.json) is not a plain text-to-image workflow: the top level branches through several ComfySwitchNode nodes to serve both generation and reference-image editing, and pulls in HiDreamO1ReferenceImages, ModelNoiseScale, HiDreamO1PatchSeamSmoothing, a BasicScheduler/KSamplerSelect/SamplerCustom chain and EmptyHiDreamO1LatentImage. There is also a whole Prompt Enhancement subgraph that rewrites the user's prompt through a Gemma 4 text-generation pass before encoding. The text-to-image path has to be isolated from the switches before any of it can be reduced to a builder. Cleanest license of any candidate, so worth the effort.",
       "not_on": ["darwin"],
       "not_on_reason": "fp8 compute is unavailable on MPS.",
       "files": [
@@ -110,17 +110,23 @@
     },
     {
       "id": "z-image-turbo",
-      "label": "Z-Image Turbo",
+      "label": "Z-Image Turbo (int8)",
+      "graph": "z-image",
       "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
       "commercial": true,
       "gated": false,
-      "vram_gb": 14,
+      "vram_gb": 12,
       "default_steps": 8,
-      "download_mb": 12650,
-      "blocked_on": "Needs a graph, and a Qwen3 text encoder that is not in the file list below. Template ships as image_z_image_turbo.json. Most-downloaded permissive model of the set.",
+      "default_cfg": 1.0,
+      "default_size": [1024, 1024],
+      "blocked_on": "Graph written from image_z_image_turbo.json, node classes and enum values checked against a running engine. Needs one real generation before it is offered. Quantised variant chosen to fit a 16 GB card: bf16 is 11.5 GB for the diffusion model alone plus a 7.5 GB encoder.",
+      "not_on": ["darwin"],
+      "not_on_reason": "int8 and fp8 tensors cannot compute on MPS; every quantised layer would fall back to the CPU.",
       "files": [
-        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors", "dest": "diffusion_models", "size_mb": 12310 },
-        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors", "dest": "vae", "size_mb": 340 }
+        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors", "dest": "diffusion_models", "name": "z_image_turbo_int8_convrot.safetensors", "size_mb": 5914 },
+        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors", "dest": "text_encoders", "name": "qwen_3_4b_fp8_mixed.safetensors", "size_mb": 5371 },
+        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors", "dest": "vae", "name": "ae.safetensors", "size_mb": 320 }
       ]
     }
   ],

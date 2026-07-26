@@ -116,14 +116,58 @@ Jobs now carry a role→filename mapping, `ModelChoice` is the unit the UI passe
 around, and installed models are resolved by asking each loader node what it
 offers. Anything multi-file inherits that work.
 
+### `z-image` — Z-Image Turbo
+
+Three files again, but a different shape from FLUX.2: a plain `KSampler` rather
+than a sampler chain, an AuraFlow sampling patch on the model, and an SD3-style
+latent. From `image_z_image_turbo.json`, with node classes and enum values
+checked against a running engine.
+
+```
+UNETLoader(unet_name, weight_dtype="default")   -> MODEL
+  -> ModelSamplingAuraFlow(model, shift=3)      -> MODEL
+CLIPLoader(clip_name, type="lumina2")           -> CLIP
+VAELoader(vae_name)                             -> VAE
+
+CLIPTextEncode(text=prompt, clip)               -> positive CONDITIONING
+  -> ConditioningZeroOut(conditioning)          -> negative CONDITIONING
+EmptySD3LatentImage(width, height, 1)           -> LATENT
+
+KSampler(model, seed, steps=8, cfg=1,
+         sampler_name="res_multistep",
+         scheduler="simple",
+         positive, negative, latent_image,
+         denoise=1.0)                           -> LATENT
+VAEDecode(samples, vae)                         -> IMAGE
+SaveImage(images, filename_prefix)
+```
+
+Two details that look like bugs and are not:
+
+- the text encoder loads as **`lumina2`**, not `flux2`, even though it is the
+  same Qwen3 family of files that FLUX.2 uses;
+- the negative conditioning is the *positive* conditioning passed through
+  `ConditioningZeroOut`, not an empty `CLIPTextEncode`. At cfg 1 the negative
+  branch does no work anyway, but zeroing keeps the tensor shapes matched.
+
 ## Verified, not yet implemented
 
-### `z-image` and `hidream-o1`
+### `hidream-o1` — the hard one
 
-Templates confirmed present — `image_z_image_turbo.json`,
-`image_z_image_int8.json`, `image_hidream_o1.json`,
-`image_hidream_o1_dev.json` — but topology not yet extracted. Same method as
-above. Both are multi-file, so they are behind the same refactor.
+`image_hidream_o1.json` is not a plain text-to-image workflow, which is why it
+is still here while the other two shipped. Its top level branches through
+several `ComfySwitchNode`s to serve both generation and reference-image editing,
+and involves `HiDreamO1ReferenceImages`, `ModelNoiseScale`,
+`HiDreamO1PatchSeamSmoothing`, a `BasicScheduler` / `KSamplerSelect` /
+`SamplerCustom` chain and `EmptyHiDreamO1LatentImage`. On top of that there is a
+*Prompt Enhancement* subgraph that rewrites the user's prompt through a Gemma 4
+text-generation pass before it is ever encoded.
+
+Reducing that to a builder means first isolating the text-to-image path from the
+switches, and deciding whether to skip prompt enhancement (simpler, and closer
+to what the rest of this app does) or reproduce it. Worth doing — it has the
+cleanest license of any candidate, MIT — but it is a bigger job than the two
+above, not a copy of them.
 
 ## Adding defaults per model
 

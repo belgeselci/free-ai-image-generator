@@ -256,6 +256,43 @@ def test_workflow() -> None:
         "flux2 keeps the negative encoder empty, as upstream's template does",
     )
 
+    zimage = workflow.build(
+        "z-image",
+        prompt="a fox",
+        negative="ignored",
+        width=1024,
+        height=1024,
+        steps=8,
+        seed=99,
+        files={"unet": "u.safetensors", "clip": "c.safetensors", "vae": "v.safetensors"},
+    )
+    zimage_types = {node["class_type"] for node in zimage.values()}
+    for expected in (
+        "UNETLoader", "CLIPLoader", "VAELoader", "ModelSamplingAuraFlow",
+        "ConditioningZeroOut", "EmptySD3LatentImage", "KSampler",
+    ):
+        check(expected in zimage_types, f"z-image graph uses {expected}")
+    check(
+        zimage["2"]["inputs"]["type"] == "lumina2",
+        "z-image loads its text encoder as lumina2, not flux2",
+    )
+    check(
+        zimage["6"]["inputs"]["conditioning"] == ["5", 0],
+        "z-image zeroes the positive conditioning for its negative branch",
+    )
+    check(
+        zimage["8"]["inputs"]["sampler_name"] == "res_multistep",
+        "z-image keeps the sampler its template specifies",
+    )
+
+    # Architectures that ignore the negative prompt must say so, or the UI
+    # cannot warn the user that their text is being discarded.
+    for architecture in workflow.BUILDERS:
+        check(
+            architecture in workflow.USES_NEGATIVE,
+            f"{architecture} declares whether it uses a negative prompt",
+        )
+
     # Every builder must accept every role its architecture declares.
     for architecture, roles in workflow.REQUIRED_ROLES.items():
         try:

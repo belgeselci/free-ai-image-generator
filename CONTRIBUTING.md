@@ -117,8 +117,18 @@ read out of the engine's own files instead of guessed at.
    curl -s http://127.0.0.1:8188/api/object_info/YourLoaderNode
    ```
 
-   That also tells you which enum values a combo input accepts, which is worth
-   checking before a large download rather than after.
+   That also tells you which values a combo input accepts, which is worth
+   checking before a large download rather than after. **Two shapes exist** for
+   those, and reading the wrong one will tell you a valid value is invalid:
+
+   ```json
+   "sampler_name": [["euler", "heun", ...], {}]                  // options in [0]
+   "sampler_name": ["COMBO", {"options": ["euler", "heun", ...]}] // options in [1]
+   ```
+
+   So check `spec[0]` when it is a list, and `spec[1]["options"]` when `spec[0]`
+   is the string `"COMBO"`. Different node classes use different shapes — even
+   for the same input name.
 
 2. Move the entry from `candidates` to `models` in `models.json`, set
    `"graph": "flux2"`, and drop `blocked_on`.

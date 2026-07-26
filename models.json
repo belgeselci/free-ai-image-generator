@@ -131,18 +131,27 @@
     {
       "id": "hidream-o1-image-fp8",
       "label": "HiDream-O1-Image (fp8)",
+      "graph": "hidream-o1",
       "license": "MIT",
+      "license_url": "https://huggingface.co/HiDream-ai/HiDream-O1-Image",
       "commercial": true,
       "gated": false,
       "vram_gb": 10,
-      "default_steps": 28,
-      "download_mb": 17130,
-      "blocked_on": "Needs a graph, and it is the hardest of the three. Its template (image_hidream_o1.json) is not a plain text-to-image workflow: the top level branches through several ComfySwitchNode nodes to serve both generation and reference-image editing, and pulls in HiDreamO1ReferenceImages, ModelNoiseScale, HiDreamO1PatchSeamSmoothing, a BasicScheduler/KSamplerSelect/SamplerCustom chain and EmptyHiDreamO1LatentImage. There is also a whole Prompt Enhancement subgraph that rewrites the user's prompt through a Gemma 4 text-generation pass before encoding. The text-to-image path has to be isolated from the switches before any of it can be reduced to a builder. Cleanest license of any candidate, so worth the effort.",
+      "default_steps": 40,
+      "default_cfg": 5.0,
+      "default_size": [1024, 1024],
+      "blocked_on": "Graph written and every node signature and enum value checked against a running engine. Needs one real generation before it is offered - and a decision about size, because the model is 2048x2048 native (EmptyHiDreamO1LatentImage defaults to it) at 40 steps, which on a 16 GB card may be too slow to be worth offering at all.",
       "not_on": ["darwin"],
       "not_on_reason": "fp8 compute is unavailable on MPS.",
+      "notes": "Single file: the checkpoint carries its own text encoder. The separate Gemma 4 encoder in the official template belongs to an optional prompt-rewriting stage that this app does not reproduce, so it is not needed.",
       "files": [
-        { "url": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/resolve/main/checkpoints/hidream_o1_image_fp8_scaled.safetensors", "dest": "checkpoints", "size_mb": 8070 },
-        { "url": "https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_e4b_it_fp8_scaled.safetensors", "dest": "text_encoders", "size_mb": 9060 }
+        {
+          "url": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/resolve/main/checkpoints/hidream_o1_image_fp8_scaled.safetensors",
+          "dest": "checkpoints",
+          "name": "hidream_o1_image_fp8_scaled.safetensors",
+          "size_mb": 8070,
+          "sha256": null
+        }
       ]
     }
   ],

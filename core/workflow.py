@@ -240,10 +240,113 @@ def _z_image(
     }
 
 
+def _hidream_o1(
+    *,
+    prompt: str,
+    negative: str,
+    width: int,
+    height: int,
+    steps: int,
+    seed: int,
+    files: dict[str, str],
+    cfg: float = 5.0,
+    sampler: str = "dpmpp_2m_sde_gpu",
+    scheduler: str = "normal",
+    noise_scale: float = 8.0,
+    **_ignored,
+) -> dict:
+    """HiDream-O1.
+
+    Single file — the checkpoint carries the text encoder, so this needs one
+    weight file despite being the most elaborate graph here. The separate
+    Gemma 4 encoder in the official template belongs to its optional
+    *Prompt Enhancement* stage, which rewrites the user's prompt through a
+    text-generation pass and is not reproduced.
+
+    Isolated from ``image_hidream_o1.json``, whose top level branches through
+    ``ComfySwitchNode``s to serve reference-image editing as well. Every switch
+    reads one boolean that defaults to false, and the false side is this path.
+
+    Note the model splits: ``BasicScheduler`` takes the model *before* seam
+    smoothing, while ``SamplerCustom`` takes it after. That is how the template
+    wires it.
+    """
+    return {
+        "1": {
+            "class_type": "CheckpointLoaderSimple",
+            "inputs": {"ckpt_name": files["checkpoint"]},
+        },
+        "2": {
+            "class_type": "ModelNoiseScale",
+            "inputs": {"model": ["1", 0], "noise_scale": noise_scale},
+        },
+        "3": {
+            "class_type": "HiDreamO1PatchSeamSmoothing",
+            "inputs": {
+                "model": ["2", 0],
+                "start_percent": 0.8,
+                "end_percent": 1.0,
+                "pattern": "single_shift",
+                "passes": "ramp_2_4",
+                "blend": "median",
+                "strength": 1.0,
+            },
+        },
+        "4": {
+            "class_type": "BasicScheduler",
+            "inputs": {
+                "model": ["2", 0],
+                "scheduler": scheduler,
+                "steps": steps,
+                "denoise": 1.0,
+            },
+        },
+        "5": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": sampler}},
+        "6": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {"text": prompt, "clip": ["1", 1]},
+        },
+        # Unlike FLUX.2 and Z-Image, this runs at cfg 5 with a live negative
+        # branch, so the user's negative prompt reaches it. The template leaves
+        # the field empty the way an SDXL workflow does, not because it is unused.
+        "7": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {"text": negative, "clip": ["1", 1]},
+        },
+        "8": {
+            "class_type": "EmptyHiDreamO1LatentImage",
+            "inputs": {"width": width, "height": height, "batch_size": 1},
+        },
+        "9": {
+            "class_type": "SamplerCustom",
+            "inputs": {
+                "model": ["3", 0],
+                "add_noise": True,
+                "noise_seed": seed,
+                "cfg": cfg,
+                "positive": ["6", 0],
+                "negative": ["7", 0],
+                "sampler": ["5", 0],
+                "sigmas": ["4", 0],
+                "latent_image": ["8", 0],
+            },
+        },
+        "10": {
+            "class_type": "VAEDecode",
+            "inputs": {"samples": ["9", 0], "vae": ["1", 2]},
+        },
+        "11": {
+            "class_type": "SaveImage",
+            "inputs": {"images": ["10", 0], "filename_prefix": "render"},
+        },
+    }
+
+
 BUILDERS: dict[str, Callable[..., dict]] = {
     "checkpoint": _checkpoint,
     "flux2": _flux2,
     "z-image": _z_image,
+    "hidream-o1": _hidream_o1,
 }
 
 #: Roles each builder needs in its ``files`` mapping.
@@ -251,6 +354,7 @@ REQUIRED_ROLES: dict[str, tuple[str, ...]] = {
     "checkpoint": ("checkpoint",),
     "flux2": ("unet", "clip", "vae"),
     "z-image": ("unet", "clip", "vae"),
+    "hidream-o1": ("checkpoint",),
 }
 
 #: Whether an architecture does anything with a negative prompt. False means the
@@ -262,6 +366,7 @@ USES_NEGATIVE: dict[str, bool] = {
     # Runs at cfg 1 with a zeroed-out negative branch, so a negative prompt
     # would have nothing to act on.
     "z-image": False,
+    "hidream-o1": True,
 }
 
 

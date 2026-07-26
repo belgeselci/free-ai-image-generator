@@ -110,22 +110,20 @@
     },
     {
       "id": "z-image-turbo",
-      "label": "Z-Image Turbo (int8)",
+      "label": "Z-Image Turbo",
       "graph": "z-image",
       "license": "Apache-2.0",
       "license_url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
       "commercial": true,
       "gated": false,
-      "vram_gb": 12,
+      "vram_gb": 14,
       "default_steps": 8,
       "default_cfg": 1.0,
       "default_size": [1024, 1024],
-      "blocked_on": "Graph written from image_z_image_turbo.json, node classes and enum values checked against a running engine. Needs one real generation before it is offered. Quantised variant chosen to fit a 16 GB card: bf16 is 11.5 GB for the diffusion model alone plus a 7.5 GB encoder.",
-      "not_on": ["darwin"],
-      "not_on_reason": "int8 and fp8 tensors cannot compute on MPS; every quantised layer would fall back to the CPU.",
+      "blocked_on": "Graph verified as far as sampling - the model loads and the sampler starts - but the run has not completed yet on bf16 weights. The quantised variants are NOT an option: int8 crashed the engine outright on ROCm/Windows (torch._int_mm access violation, see the research notes), which is why this entry is bf16 throughout. That also makes it the only model besides SDXL that can run on Apple Silicon.",
       "files": [
-        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors", "dest": "diffusion_models", "name": "z_image_turbo_int8_convrot.safetensors", "size_mb": 5914 },
-        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors", "dest": "text_encoders", "name": "qwen_3_4b_fp8_mixed.safetensors", "size_mb": 5371 },
+        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors", "dest": "diffusion_models", "name": "z_image_turbo_bf16.safetensors", "size_mb": 11740 },
+        { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors", "dest": "text_encoders", "name": "qwen_3_4b.safetensors", "size_mb": 7672 },
         { "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors", "dest": "vae", "name": "ae.safetensors", "size_mb": 320 }
       ]
     }

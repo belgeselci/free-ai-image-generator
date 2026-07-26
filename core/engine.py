@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -52,6 +53,10 @@ class Install:
     @property
     def runnable(self) -> bool:
         return self.python is not None and self.python.exists()
+
+    @property
+    def log_path(self) -> Path:
+        return self.root / "engine.log"
 
 
 def _find_python(comfy_dir: Path) -> tuple[Path | None, str]:
@@ -146,18 +151,38 @@ def launch(
     env["PYTHONIOENCODING"] = "utf-8"
     env.update(env_overrides or {})
 
-    creation_flags = 0
-    if _IS_WINDOWS:
-        # Own console window: the engine's log is genuinely useful when a
-        # model fails to load, and hiding it makes support impossible.
-        creation_flags = subprocess.CREATE_NEW_CONSOLE
+    # Capture the engine's output to a file rather than giving it a console.
+    # A console window shows more while it is open, but it dies with the
+    # process — and the moment you most need that output is exactly when the
+    # engine has just crashed. A file survives.
+    try:
+        install.log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_file = open(install.log_path, "w", encoding="utf-8", errors="replace")
+    except OSError:
+        log_file = None
 
     return subprocess.Popen(
         args,
         cwd=str(install.root),
         env=env,
-        creationflags=creation_flags,
+        stdout=log_file or subprocess.DEVNULL,
+        stderr=subprocess.STDOUT,
+        stdin=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW if _IS_WINDOWS else 0,
     )
+
+
+def log_tail(install: Install | None, lines: int = 12) -> str:
+    """Last lines of the engine's log, for showing after a failure."""
+    if install is None:
+        return ""
+    try:
+        text = install.log_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    # ANSI colour codes from the engine's own logger would render as noise.
+    cleaned = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    return "\n".join(cleaned.strip().splitlines()[-lines:])
 
 
 def stop(process: subprocess.Popen | None, timeout: float = 8.0) -> None:

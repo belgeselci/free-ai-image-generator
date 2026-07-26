@@ -64,17 +64,25 @@ detaylar araştırma belgesinin "EK 2" bölümünde.
 
 ## Sonraya bırakılanlar
 
-- **HiDream-O1 ve Z-Image Turbo mimarileri.** `models.json` içinde `candidates` altında,
-  her birinde neyin eksik olduğu yazılı. Grafiği çıkarma yöntemi
-  `docs/model-architectures.md`'de anlatıldı; artık çok dosyalı model altyapısı hazır
-  olduğu için ikisi de sadece bir builder + gerçek üretim testi
-- **WSL2 + ROCm** arka uç olarak eklenmedi. Araştırmaya göre RX 7800 XT'yi adıyla
-  listeleyen tek yol, ama kurulumu bir Linux dağıtımı kurmayı gerektiriyor. Native
-  Windows ROCm bu makinede sorunsuz çalıştığı için aciliyeti kalmadı
+- **HiDream-O1 mimarisi.** Üç adaydan en zoru olduğu anlaşıldı: şablonu düz bir
+  metin-görsel iş akışı değil, `ComfySwitchNode`'larla dallanıp referans görselle
+  düzenleme de yapıyor, üstüne promptu Gemma 4 ile yeniden yazan bir alt-grafik taşıyor.
+  Metin-görsel yolunun anahtarlardan ayıklanması gerekiyor. Lisansı en temiz olan (MIT)
+  olduğu için yine de değer. Detay `docs/model-architectures.md` ve `models.json`'daki
+  `blocked_on` notunda
 - **`patientx-cfz/comfyui-rocm` incelenmedi.** Bizim sihirbazın AMD'ye özel hali
 - **Rehber sekmesi sadeleşti.** Orijinaldeki difüzyon/CFG/örnekleyici kavram anlatımı
   yerine 7 pratik bölüm var. Derinlik istenirse ayrı bir `docs/` sayfası daha uygun
   (6 dile çevrilmesi gerekmez)
+
+## Verilen kararlar (sonraya bırakılmadı, karara bağlandı)
+
+- **WSL2 + ROCm sihirbaza eklenmiyor.** Sihirbaz onu otomatikleştiremiyor (yönetici
+  yetkisi, yeniden başlatma, dağıtım kurulumu, `librocdxg`'nin kaynaktan derlenmesi) ve
+  native Windows ROCm bu donanımda çalışıyor. WSL2 kullanıcısı dışlanmıyor: uygulama
+  portu dinleyen her motora bağlanıyor. Tam gerekçe araştırma belgesinin "EK 3"ünde
+- **Kuantize varyantlar tercih edildi.** 16 GB hedef kart için FLUX.2 fp8 ve Z-Image int8.
+  Bedeli: macOS'ta ikisi de sunulmuyor (MPS fp8/int8 hesaplayamıyor), orada SDXL varsayılan
 
 ## Kaynak belgeler
 

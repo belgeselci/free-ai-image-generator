@@ -821,6 +821,70 @@ Native Windows ROCm bir kart ailesinde bozulursa ya da AMD Windows desteğini ge
 
 ---
 
+# EK 4: int8 ROCm/Windows'ta motoru çöküyor (26 Temmuz 2026)
+
+**Bulgu: int8 kuantize modeller ROCm/Windows'ta kullanılamaz. Hata vermiyorlar —
+süreci komple düşürüyorlar.**
+
+Z-Image Turbo'nun `z_image_turbo_int8_convrot` varyantı denendiğinde motor
+`0xC0000005` (access violation) ile çöktü. Python traceback'i değil, native yığın:
+
+```
+Windows fatal exception: access violation
+Exception Code: 0xC0000005
+  torch_hip.dll + ... at::cuda::_int_mm() + 0x10D
+Stack (most recent call first):
+  comfy_kitchen/backends/eager/quantization.py:753 in fast_int8_mm
+  comfy_kitchen/backends/eager/quantization.py:778 in _int8_matmul_accumulate
+  comfy_kitchen/backends/eager/quantization.py:994 in int8_linear
+```
+
+Yani `torch._int_mm` çağrısı `torch_hip.dll` içinde fault veriyor.
+
+**Yanıltıcı olan:** motor açılışta yeteneklerini şöyle bildiriyordu:
+
+```
+Native ops: int8_tensorwise, convrot_w4a4 , emulated ops: float8_e4m3fn, nvfp4, ...
+```
+
+int8 "native" listesinde. Ama çekirdek çağrıldığında çöküyor. **Motorun yetenek
+raporu bir garanti değil.**
+
+## Neyin çalıştığı, neyin çalışmadığı
+
+| | ROCm/Windows (RX 7800 XT) |
+|---|---|
+| bf16 / fp16 | ✅ çalışıyor (SDXL) |
+| **fp8 (emulated)** | ✅ çalışıyor — FLUX.2 fp8 diffusion modeli **ve** fp8_mixed metin kodlayıcı sorunsuz yüklenip çalıştı |
+| **int8 / convrot (native)** | ❌ **süreç çöküyor** |
+| nvfp4 | denenmedi (emulated listesinde; muhtemelen fp8 gibi çalışır) |
+
+Araştırmanın MPS için verdiği uyarı (`torch._int_mm`'in Metal çekirdeği yok, fp8
+tensörleri var ama hesaplayamıyor) ROCm/Windows'ta **daha kötü** biçimde geçerli:
+eksik değil, çöküyor.
+
+## Alınan aksiyonlar
+
+1. **`models.json`'daki Z-Image girdisi tamamen bf16'ya çevrildi.** Kuantize varyant
+   indirme boyutunu 11,3 GB'a düşürüyordu ama kullanılamıyor. bf16 sürüm 19,3 GB, ama
+   çalışıyor ve kuantizasyon içermediği için **Apple Silicon'da da çalışabilen tek
+   ikinci model** oluyor (SDXL'in yanında)
+2. **Kullanılamayan dosyalar silindi** — int8 modeli ve fp8 metin kodlayıcı (11,1 GB)
+3. **Motor günlüğü artık dosyaya yazılıyor.** Çöküş bunu zorunlu kıldı: motor ayrı bir
+   konsol penceresinde çalışıyordu, süreç ölünce pencere de kapandı ve traceback
+   kayboldu. `core/engine.py` artık çıktıyı kurulum klasöründeki `engine.log`'a yazıyor
+   ve `log_tail()` ile okunabiliyor; Kurulum sekmesi motor 90 saniyede açılmazsa son
+   satırları gösteriyor. Kullanıcıya "hatayı oku" demek, okuyacak bir yer olmadan
+   anlamsızdı
+
+## Katkıcı için kural
+
+Kataloğa kuantize bir model eklerken **gerçek üretim testi yapılmadan
+kabul edilmemeli.** Model yüklenmesi ve örnekleyicinin başlaması yeterli sinyal değil —
+bu çöküş tam olarak örnekleyicinin ilk adımında, `0/8` göstergesinde oldu.
+
+---
+
 ## Açıkça doğrulanamayanlar
 
 1. **AMD Windows performans rakamları** — RX 7800 XT için birincil kaynaklı ölçüm bulunamadı

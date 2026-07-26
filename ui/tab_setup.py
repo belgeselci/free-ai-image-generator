@@ -523,6 +523,19 @@ class SetupTab:
             return
         self._set_status(app.t("setup.progress_starting"))
         app.root.after(4000, app.refresh_status_now)
+        # ROCm takes over a minute to initialise on a cold start, so give it
+        # room before concluding anything went wrong.
+        app.root.after(90_000, lambda: self._report_start_failure(install))
+
+    def _report_start_failure(self, install) -> None:
+        """If the engine never came up, show why instead of staying silent."""
+        app = self.app
+        if app.engine_alive:
+            return
+        tail = engine.log_tail(install, lines=6)
+        if tail:
+            self._set_status(app.t("setup.failed", reason=tail.splitlines()[-1]))
+            self._set_log(tail.replace("\n", "  ·  "))
 
     def _stop_engine(self) -> None:
         app = self.app

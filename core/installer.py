@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import ENGINE_DIR, VERSION, backends, engine
+from . import ENGINE_DIR, VERSION, backends, catalog, engine
 
 _IS_WINDOWS = platform.system() == "Windows"
 _NO_WINDOW = 0x08000000 if _IS_WINDOWS else 0
@@ -123,19 +123,22 @@ def probe(
         torch_step = Step(key="torch", state="missing", detail_key="setup.torch_missing")
     steps.append(torch_step)
 
-    names = client.checkpoints() if alive else []
-    if names:
+    # Ask what is *runnable*, not what is in models/checkpoints. A user who
+    # installed only a multi-file model such as FLUX.2 has nothing in that
+    # folder and would otherwise be told they have no model at all.
+    usable = [choice.label for choice in catalog.resolve_installed(client)] if alive else []
+    if usable:
         model_step = Step(
             key="model",
             state="ok",
             detail_key="setup.model_found",
-            detail_fields={"names": ", ".join(names[:4])},
+            detail_fields={"names": ", ".join(usable[:4])},
         )
     elif alive:
         model_step = Step(key="model", state="missing", detail_key="setup.model_missing")
     elif install:
         # Engine present but stopped: look on disk instead of asking it.
-        found = _local_checkpoints(install)
+        found = _local_weights(install)
         model_step = (
             Step(
                 key="model",
@@ -153,15 +156,24 @@ def probe(
     return steps
 
 
-def _local_checkpoints(install: engine.Install) -> list[str]:
-    try:
-        return sorted(
-            path.name
-            for path in install.checkpoints_dir.glob("*")
-            if path.suffix in (".safetensors", ".ckpt", ".sft")
-        )
-    except OSError:
-        return []
+def _local_weights(install: engine.Install) -> list[str]:
+    """Weight files on disk, across every folder a model can live in.
+
+    Only used when the engine is stopped and cannot be asked. Deliberately does
+    not try to work out which model each file belongs to — the point is just
+    "is there anything here", so the tab does not claim an empty install.
+    """
+    found: list[str] = []
+    for folder in catalog.FOLDER_ROLES:
+        try:
+            found += [
+                path.name
+                for path in (install.models_dir / folder).glob("*")
+                if path.suffix in (".safetensors", ".ckpt", ".sft", ".gguf")
+            ]
+        except OSError:
+            continue
+    return sorted(found)
 
 
 # ── downloading ──────────────────────────────────────────────────────────

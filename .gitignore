@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# App state (per-user, never committed)
+config.json
+render_log.txt
+*.log
+
+# Generated images — the gallery is the user's, not the repo's.
+# Curated showcase images live in docs/ and are committed on purpose.
+images/
+
+# Engine — downloaded by the setup wizard, several GB
+ComfyUI/
+engine/
+*.7z
+*.safetensors
+*.ckpt
+*.gguf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

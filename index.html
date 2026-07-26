@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RankiTube Pro — Render Modülü</title>
+<style>
+  :root{
+    --bg:#0b0d13; --surface:#141823; --surface2:#1c2130; --surface3:#252b3d;
+    --border:#2a3142; --text:#e6e9f0; --dim:#8a92a6; --primary:#6366f1; --primary2:#8b5cf6;
+    --green:#22c55e; --red:#ef4444; --amber:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  /* Header */
+  .hdr{display:flex;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(135deg,#1a1f2e,#141823);border-bottom:1px solid var(--border)}
+  .logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff}
+  .hdr h1{font-size:17px;font-weight:700}
+  .hdr p{font-size:12px;color:var(--dim)}
+  .hstatus{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;background:var(--surface2);padding:6px 12px;border-radius:8px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+  .dot.on{background:var(--green)}
+  /* Tabs */
+  .tabs{display:flex;gap:4px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .tab{padding:12px 18px;background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+  /* Body */
+  .body{flex:1;overflow-y:auto;padding:22px}
+  .panel{display:none;max-width:1100px;margin:0 auto}
+  .panel.active{display:block}
+  label{display:block;font-size:12px;color:var(--dim);margin:14px 0 6px;font-weight:600}
+  textarea,input[type=text],input[type=number],select{width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit}
+  textarea{resize:vertical;line-height:1.5}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:120px}
+  .opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .seg button{padding:9px 16px;background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer}
+  .seg button.on{background:var(--primary);color:#fff}
+  .chk{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 14px;cursor:pointer;font-size:13px}
+  .chk input{accent-color:var(--primary);width:16px;height:16px}
+  .btn{padding:11px 20px;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff}
+  .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.5}
+  /* Queue */
+  .qjob{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:10px}
+  .qthumb{width:90px;height:54px;border-radius:7px;background:var(--surface3);flex-shrink:0;display:flex;overflow:hidden}
+  .qthumb img{width:50%;height:100%;object-fit:cover}
+  .qthumb .ph{width:100%;display:grid;place-items:center;color:var(--dim);font-size:11px}
+  .qinfo{flex:1;min-width:0}
+  .qprompt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qmeta{font-size:11px;color:var(--dim);margin-top:3px}
+  .badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+  .b-pending{background:#2a3142;color:var(--dim)}
+  .b-running{background:rgba(99,102,241,.2);color:var(--primary)}
+  .b-done{background:rgba(34,197,94,.18);color:var(--green)}
+  .b-error{background:rgba(239,68,68,.18);color:var(--red)}
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .qdel{background:none;border:none;color:var(--dim);cursor:pointer;font-size:18px}
+  /* Gallery */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .gcard{border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--surface);position:relative;cursor:pointer}
+  .gcard img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+  .empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:14px}
+  /* Help */
+  .help h3{font-size:15px;margin:18px 0 8px;color:var(--primary)}
+  .help p,.help li{font-size:13px;color:var(--text);line-height:1.7}
+  .help ul,.help ol{padding-left:22px;margin:6px 0}
+  .help code{background:var(--surface3);padding:2px 7px;border-radius:5px;font-size:12px}
+  .help a{color:var(--primary)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px 18px;margin-bottom:14px}
+  .pill{display:inline-block;background:var(--surface3);border-radius:6px;padding:3px 9px;font-size:11px;margin:2px}
+  /* Lightbox */
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:99;cursor:zoom-out}
+  .lb.on{display:grid}
+  .lb img{max-width:92vw;max-height:88vh;border-radius:8px}
+  .lb a{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:9px 22px;border-radius:8px;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="logo">R</div>
+    <div>
+      <h1>RankiTube Pro — Render Modülü</h1>
+      <p>Yerel GPU ile sıralı görsel üretim · ücretsiz</p>
+    </div>
+    <div class="hstatus"><span class="dot" id="dot"></span><span id="statusTxt">ComfyUI kontrol ediliyor…</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="gen">Üret</button>
+    <button class="tab" data-tab="queue">Kuyruk <span id="qcount"></span></button>
+    <button class="tab" data-tab="gallery">Galeri</button>
+    <button class="tab" data-tab="help">Kurulum &amp; Yardım</button>
+  </div>
+
+  <div class="body">
+    <!-- ÜRET -->
+    <div class="panel active" id="p-gen">
+      <label>Görsel Promptları <span style="font-weight:400">(her satır ayrı bir görsel/iş olur — İngilizce önerilir)</span></label>
+      <textarea id="prompts" rows="6" placeholder="a lone astronaut on a red planet, cinematic, photorealistic&#10;neon cyberpunk street at night, rain, detailed&#10;..."></textarea>
+
+      <label>Negatif Prompt</label>
+      <input type="text" id="neg" value="blurry, low quality, watermark, deformed, ugly, bad anatomy, text, signature, oversaturated">
+
+      <div class="row">
+        <div>
+          <label>Mod</label>
+          <div class="seg" id="segCount">
+            <button class="on" data-count="1">Tekli görsel</button>
+            <button data-count="2">Çiftli görsel</button>
+          </div>
+        </div>
+        <div>
+          <label>Çift görsel bağlantısı</label>
+          <label class="chk"><input type="checkbox" id="linked" checked> Görseller birbirine bağlı (aynı seed · tutarlı sahne)</label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label>Model (checkpoint)</label><select id="ckpt"><option>yükleniyor…</option></select></div>
+        <div><label>En × Boy</label>
+          <select id="size">
+            <option value="1344x768">1344 × 768 (16:9 yatay)</option>
+            <option value="768x1344">768 × 1344 (9:16 dikey)</option>
+            <option value="1024x1024">1024 × 1024 (kare)</option>
+            <option value="1216x832">1216 × 832 (3:2)</option>
+          </select>
+        </div>
+        <div><label>Adım</label><input type="number" id="steps" value="24" min="8" max="40"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="addBtn">＋ Kuyruğa Ekle</button>
+        <button class="btn btn-ghost" id="startBtn">▶ Kuyruğu Başlat</button>
+      </div>
+      <p class="hint">İpucu: Birden fazla satır yazıp "Kuyruğa Ekle"ye basarsan her satır ayrı bir iş olur. "Kuyruğu Başlat" deyince biri bitince diğeri otomatik başlar. İlk üretim modeli yüklediği için ~1-2 dk sürebilir.</p>
+    </div>
+
+    <!-- KUYRUK -->
+    <div class="panel" id="p-queue">
+      <div class="actions" style="margin-top:0">
+        <button class="btn btn-primary" id="startBtn2">▶ Kuyruğu Başlat</button>
+        <button class="btn btn-ghost" id="clearDone">Bitenleri Temizle</button>
+        <button class="btn btn-ghost" id="clearAll">Tümünü Temizle</button>
+      </div>
+      <div id="queueList" style="margin-top:16px"></div>
+    </div>
+
+    <!-- GALERİ -->
+    <div class="panel" id="p-gallery">
+      <p class="hint" style="margin-bottom:14px">Üretilen tüm görseller <code>images/</code> klasöründe toplanır. Görsele tıkla → büyüt/indir.</p>
+      <div class="grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- YARDIM -->
+    <div class="panel help" id="p-help">
+      <div class="card">
+        <h3>Bu program ne yapar?</h3>
+        <p>RankiTube Pro Render Modülü, bilgisayarındaki <b>ComfyUI + Stable Diffusion XL</b> motorunu kullanarak yazdığın promptlardan sıralı şekilde görsel üretir. İnternete çıkmaz, ücretsizdir, tüm işlem senin ekran kartında (GPU) yapılır.</p>
+      </div>
+
+      <div class="card">
+        <h3>İndirilmesi gereken dosyalar</h3>
+        <ol>
+          <li><b>Python 3.12</b> — <a href="https://www.python.org/downloads/release/python-3120/" target="_blank">python.org</a> (3.10–3.12 arası olur, 3.13/3.14 KULLANMA)</li>
+          <li><b>ComfyUI</b> — <a href="https://github.com/comfyanonymous/ComfyUI" target="_blank">github.com/comfyanonymous/ComfyUI</a> (motor)</li>
+          <li><b>PyTorch</b> — ekran kartına göre:
+            <ul>
+              <li>AMD (Windows): <code>pip install torch-directml</code></li>
+              <li>NVIDIA: <a href="https://pytorch.org/get-started/locally/" target="_blank">pytorch.org</a> (CUDA sürümü)</li>
+              <li>Mac (Apple Silicon): normal <code>pip install torch</code> (MPS otomatik)</li>
+            </ul>
+          </li>
+          <li><b>SDXL Base modeli</b> — <a href="https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/sd_xl_base_1.0.safetensors" target="_blank">sd_xl_base_1.0.safetensors</a> (6.5GB) → ComfyUI'nin <code>models/checkpoints/</code> klasörüne koy</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Kurulum adımları</h3>
+        <ol>
+          <li>Python 3.12'yi kur.</li>
+          <li>ComfyUI'yi indir, klasörde: <code>python -m venv venv</code> → <code>venv\Scripts\activate</code></li>
+          <li>PyTorch'u kur (yukarıdaki ekran kartına uygun komut) + <code>pip install -r requirements.txt</code></li>
+          <li>SDXL modelini <code>models/checkpoints/</code> içine koy.</li>
+          <li>ComfyUI'yi başlat:
+            <ul>
+              <li>AMD: <code>python main.py --directml</code></li>
+              <li>NVIDIA: <code>python main.py</code></li>
+              <li>Mac: <code>python main.py</code></li>
+            </ul>
+          </li>
+          <li>Bu programı çalıştır: <code>Başlat.bat</code> (veya <code>python server.py</code>). Tarayıcı otomatik açılır.</li>
+        </ol>
+        <p class="hint">ComfyUI çalışıyorsa sağ üstteki nokta <b style="color:var(--green)">yeşil</b> olur. Kırmızıysa önce ComfyUI'yi başlat.</p>
+      </div>
+
+      <div class="card">
+        <h3>Durum kontrolü</h3>
+        <p>ComfyUI: <span id="helpComfy" class="pill">kontrol ediliyor</span></p>
+        <p>Bulunan modeller: <span id="helpCkpts"></span></p>
+        <p>Görsel klasörü: <code id="imgPath">…/render/images/</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lb" id="lb"><img id="lbImg" src=""><a id="lbDl" href="#" download onclick="event.stopPropagation()">İndir</a></div>
+
+<script>
+const NEG_DEFAULT = "blurry, low quality, watermark, deformed, ugly, bad anatomy, text, signature, oversaturated";
+let count = 1, queue = [], gallery = [], processing = false, jobSeq = 0, ckptList = [];
+
+const $ = s => document.querySelector(s);
+async function api(path, opts){ const r = await fetch(path, opts); return r.json(); }
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  $('#p-'+t.dataset.tab).classList.add('active');
+});
+
+// Mod segmenti
+$('#segCount').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('#segCount').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); count = +b.dataset.count;
+  $('#linked').closest('.chk').style.opacity = count===2 ? '1':'.4';
+});
+$('#linked').closest('.chk').style.opacity = '.4';
+
+// Sağlık kontrolü
+async function checkHealth(){
+  try{
+    const h = await api('/health');
+    $('#dot').classList.toggle('on', h.comfy);
+    $('#statusTxt').textContent = h.comfy ? 'ComfyUI bağlı ✓' : 'ComfyUI kapalı — Yardım sekmesine bak';
+    $('#helpComfy').textContent = h.comfy ? 'BAĞLI ✓' : 'KAPALI';
+    $('#helpComfy').style.color = h.comfy ? 'var(--green)' : 'var(--red)';
+    ckptList = h.checkpoints || [];
+    $('#helpCkpts').innerHTML = ckptList.length ? ckptList.map(c=>'<span class="pill">'+c+'</span>').join('') : '<span class="pill">model bulunamadı</span>';
+    const sel = $('#ckpt');
+    if(ckptList.length){
+      const pref = ckptList.find(c=>/xl_base|sd_xl/i.test(c)) || ckptList[0];
+      sel.innerHTML = ckptList.map(c=>`<option ${c===pref?'selected':''}>${c}</option>`).join('');
+    } else { sel.innerHTML = '<option>model yok</option>'; }
+  }catch(e){
+    $('#dot').classList.remove('on'); $('#statusTxt').textContent = 'Sunucu hatası';
+  }
+}
+
+function buildWorkflow(prompt, neg, w, h, steps, seed, ckpt){
+  return {
+    "4":{class_type:"CheckpointLoaderSimple",inputs:{ckpt_name:ckpt}},
+    "6":{class_type:"CLIPTextEncode",inputs:{text:prompt,clip:["4",1]}},
+    "7":{class_type:"CLIPTextEncode",inputs:{text:neg||NEG_DEFAULT,clip:["4",1]}},
+    "5":{class_type:"EmptyLatentImage",inputs:{width:w,height:h,batch_size:1}},
+    "3":{class_type:"KSampler",inputs:{seed,steps,cfg:7,sampler_name:"dpmpp_2m",scheduler:"karras",denoise:1,model:["4",0],positive:["6",0],negative:["7",0],latent_image:["5",0]}},
+    "8":{class_type:"VAEDecode",inputs:{samples:["3",0],vae:["4",2]}},
+    "9":{class_type:"SaveImage",inputs:{images:["8",0],filename_prefix:"rkt_render"}}
+  };
+}
+
+// Kuyruğa ekle
+$('#addBtn').onclick = () => {
+  const lines = $('#prompts').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){ alert('En az bir prompt yaz.'); return; }
+  const [w,h] = $('#size').value.split('x').map(Number);
+  const steps = +$('#steps').value || 24;
+  const neg = $('#neg').value;
+  const ckpt = $('#ckpt').value;
+  const linked = $('#linked').checked;
+  lines.forEach(p => {
+    queue.push({ id:++jobSeq, prompt:p, neg, w, h, steps, ckpt, count, linked, status:'pending', images:[] });
+  });
+  $('#prompts').value = '';
+  renderQueue();
+  // Kuyruk sekmesine geç
+  document.querySelector('[data-tab=queue]').click();
+};
+
+$('#startBtn').onclick = $('#startBtn2').onclick = () => processQueue();
+$('#clearDone').onclick = () => { queue = queue.filter(j=>j.status!=='done'); renderQueue(); };
+$('#clearAll').onclick = () => { if(!processing){ queue=[]; renderQueue(); } };
+
+function renderQueue(){
+  $('#qcount').textContent = queue.length ? '('+queue.length+')' : '';
+  const el = $('#queueList');
+  if(!queue.length){ el.innerHTML = '<div class="empty">Kuyruk boş. "Üret" sekmesinden prompt ekle.</div>'; return; }
+  el.innerHTML = queue.map(j => {
+    const badge = {pending:['b-pending','Bekliyor'],running:['b-running','<span class="spin"></span> Üretiliyor'],done:['b-done','Bitti ✓'],error:['b-error','Hata']}[j.status];
+    const thumbs = j.images.length ? j.images.map(u=>`<img src="${u}">`).join('') : '<div class="ph">'+(j.count===2?'A · B':'görsel')+'</div>';
+    return `<div class="qjob">
+      <div class="qthumb">${thumbs}</div>
+      <div class="qinfo">
+        <div class="qprompt">${j.prompt.replace(/</g,'&lt;')}</div>
+        <div class="qmeta">${j.count===2?'Çiftli':'Tekli'} · ${j.linked&&j.count===2?'bağlı':'bağımsız'} · ${j.w}×${j.h} · ${j.steps} adım${j.error?' · '+j.error:''}</div>
+      </div>
+      <span class="badge ${badge[0]}">${badge[1]}</span>
+      ${j.status==='pending'?`<button class="qdel" onclick="delJob(${j.id})">×</button>`:''}
+    </div>`;
+  }).join('');
+}
+window.delJob = id => { if(!processing){ queue = queue.filter(j=>j.id!==id); renderQueue(); } };
+
+async function waitDone(pid){
+  for(let i=0;i<200;i++){
+    await new Promise(r=>setTimeout(r,2000));
+    let hist; try{ hist = await api('/history?id='+pid); }catch(e){ continue; }
+    const job = hist[pid];
+    if(job && job.outputs){
+      for(const node of Object.values(job.outputs)){
+        if(node.images && node.images.length) return node.images[0];
+      }
+    }
+    if(job && job.status && job.status.status_str==='error') return null;
+  }
+  return null;
+}
+
+async function processQueue(){
+  if(processing) return;
+  const h = await api('/health');
+  if(!h.comfy){ alert('ComfyUI bağlı değil. Önce ComfyUI\'yi başlat (Yardım sekmesi).'); return; }
+  processing = true; renderQueue();
+  while(true){
+    const job = queue.find(j=>j.status==='pending');
+    if(!job) break;
+    job.status='running'; renderQueue();
+    try{
+      const baseSeed = Math.floor(Math.random()*1e9);
+      for(let i=0;i<job.count;i++){
+        // bağlı: aynı seed + A geniş / B yakın kadraj (tutarlı sahne) | bağımsız: farklı seed
+        const seed = (job.count===2 && job.linked) ? baseSeed : Math.floor(Math.random()*1e9);
+        let p = job.prompt;
+        if(job.count===2) p += (i===0 ? ', wide cinematic shot' : ', close-up shot');
+        const wf = buildWorkflow(p, job.neg, job.w, job.h, job.steps, seed, job.ckpt);
+        const res = await api('/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workflow:wf})});
+        if(!res.prompt_id) throw new Error(res.error||'kuyruğa alınamadı');
+        const img = await waitDone(res.prompt_id);
+        if(!img) throw new Error('görsel alınamadı');
+        const saved = await api('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(img)});
+        if(saved.url){ job.images.push(saved.url); gallery.unshift(saved.url); renderQueue(); renderGallery(); }
+      }
+      job.status='done';
+    }catch(e){ job.status='error'; job.error=(e.message||'').slice(0,50); }
+    renderQueue();
+  }
+  processing=false; renderQueue();
+}
+
+function renderGallery(){
+  const el = $('#galleryGrid');
+  if(!gallery.length){ el.innerHTML='<div class="empty">Henüz görsel yok. "Üret" → kuyruğa ekle → başlat.</div>'; return; }
+  el.innerHTML = gallery.map(u=>`<div class="gcard" onclick="openLb('${u}')"><img src="${u}"></div>`).join('');
+}
+window.openLb = u => { $('#lbImg').src=u; $('#lbDl').href=u; $('#lb').classList.add('on'); };
+$('#lb').onclick = () => $('#lb').classList.remove('on');
+document.addEventListener('keydown', e => { if(e.key==='Escape') $('#lb').classList.remove('on'); });
+
+renderQueue(); renderGallery();
+checkHealth(); setInterval(checkHealth, 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+══════════════════════════════════════════════════════════════
+   RankiTube Pro — Render Modülü  ·  NASIL KULLANILIR
+══════════════════════════════════════════════════════════════
+
+(Kurulumu tamamladıysan ve ComfyUI çalışıyorsa devam et.
+ Henüz kurmadıysan önce KURULUM.txt'i oku.)
+
+
+───────────────────────────────────────────────
+1) PROGRAMI AÇ
+───────────────────────────────────────────────
+• "Baslat.bat" dosyasına çift tıkla.
+• Sağ üstteki noktaya bak:
+   ● YEŞİL  → ComfyUI bağlı, hazırsın
+   ● KIRMIZI → ComfyUI kapalı. Önce onu başlat
+     (Gereksinimler sekmesi > "ComfyUI'yi başlat" veya elle).
+
+
+───────────────────────────────────────────────
+2) PROMPT YAZ  (Üret sekmesi)
+───────────────────────────────────────────────
+• Büyük kutuya ne istediğini yaz. İngilizce ve betimleyici yaz:
+     a lone astronaut on a red planet, cinematic, photorealistic, 8k
+• HER SATIR AYRI BİR İŞTİR. Birden çok görsel istiyorsan alt alta yaz:
+     a wolf in a snowy forest, morning light, cinematic
+     a neon cyberpunk street at night, rain, detailed
+     a cozy coffee shop interior, warm light
+• "Negatif Prompt" kutusunda istemediklerin yazılı gelir
+  (bulanık, fazla parmak, yazı...) — dilersen değiştir.
+
+
+───────────────────────────────────────────────
+3) AYARLARI SEÇ
+───────────────────────────────────────────────
+• MOD:
+   ▸ Tekli görsel → her satır 1 görsel üretir
+   ▸ Çiftli görsel → her satır 2 görsel üretir
+• ÇİFTLİDE "bağlı" kutusu:
+   ▸ İşaretli  → aynı sahnenin geniş + yakın çekimi (tutarlı)
+   ▸ İşaretsiz → iki bağımsız varyasyon
+• MODEL: sd_xl_base_1.0 (varsayılan)
+• BOYUT: yatay için 1344×768, dikey/telefon için 768×1344
+• ADIM: 24 (önerilen — kalite/hız dengesi)
+
+
+───────────────────────────────────────────────
+4) KUYRUĞA EKLE ve BAŞLAT
+───────────────────────────────────────────────
+• "＋ Kuyruğa Ekle" → yazdığın satırlar kuyruğa eklenir.
+• "▶ Kuyruğu Başlat" → üretim başlar.
+• Biri bitince diğeri otomatik başlar (sırayla).
+• "Kuyruk" sekmesinde durumları izle:
+   Bekliyor → Üretiliyor → Bitti ✓
+• İlk üretim ~1-2 dk (model belleğe yüklenir), sonrakiler ~80-90 sn.
+
+
+───────────────────────────────────────────────
+5) SONUÇLARI GÖR  (Galeri sekmesi)
+───────────────────────────────────────────────
+• Üretilen tüm görseller "Galeri" sekmesinde belirir.
+• Görsele tıkla → tam boyutta açılır.
+• Dosyalar "images" klasörüne otomatik kaydedilir
+  (program kapansa bile orada kalır).
+
+
+───────────────────────────────────────────────
+ÖRNEK İŞ AKIŞI
+───────────────────────────────────────────────
+1. Üret sekmesinde 3 satır prompt yaz
+2. Mod: Çiftli, "bağlı" işaretli, Boyut: 1344×768
+3. Kuyruğa Ekle → Kuyruğu Başlat
+4. Kuyruk sekmesinde sırayla üretilmesini izle
+5. Galeri sekmesinden beğendiklerini aç/incele
+
+
+───────────────────────────────────────────────
+İYİ PROMPT İPUÇLARI
+───────────────────────────────────────────────
+• Sıralama: konu + ortam + ışık + stil + kalite
+   "a knight before a dragon, castle ruins, dramatic light, cinematic, 8k"
+• Net ol; soyut kelime soyut sonuç verir.
+• Aynı sahnenin iki açısını istiyorsan: Çiftli + bağlı.
+• Beğenmediğin görseli aynı promptla tekrar üret (farklı seed gelir).
+
+
+───────────────────────────────────────────────
+SORUN MU VAR?
+───────────────────────────────────────────────
+• Nokta kırmızı → ComfyUI kapalı, önce başlat.
+• Hiçbir şey üretilmiyor → model seçili mi, ComfyUI bağlı mı bak.
+• Çok yavaş/çöküyor → tek tek üretiyoruz (kuyruk), bu normaldir; ekran
+  kartı belleğini korur.
+• Daha fazlası: program içindeki "Rehber" ve "Gereksinimler" sekmeleri.
+
+──────────────────────────────────────────────
+Ücretsizdir · RankiTube Pro tarafından sunulur
+──────────────────────────────────────────────

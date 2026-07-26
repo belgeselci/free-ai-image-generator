@@ -9,7 +9,13 @@ Before opening a pull request:
 ```bash
 python -m tests.smoke      # must pass
 python -m tests.ui_smoke   # needs a display; must pass
+python -m tests.live       # needs an engine and a model; skips without one
 ```
+
+`tests.live` drives the real tabs against a real engine and is the one that
+catches wiring mistakes — a model choice that does not reach the job, a gallery
+hook that never fires. Run it if you touched anything between the UI and the
+engine.
 
 House style: standard library only. The app must launch on a fresh Python with
 nothing installed — that is the promise the setup wizard rests on, so a new
@@ -133,9 +139,10 @@ read out of the engine's own files instead of guessed at.
 2. Move the entry from `candidates` to `models` in `models.json`, set
    `"graph": "flux2"`, and drop `blocked_on`.
 
-3. Run both test files. `tests/smoke.py` checks that every installable model
+3. Run all three test files. `tests/smoke.py` checks that every installable model
    points at a builder that exists, is not a gated repository, names a license
-   and downloads over https.
+   and downloads over https. `tests/live.py` picks the cheapest installed model
+   and takes it through the UI, so run it with yours installed.
 
 4. **Test a real generation** before opening the PR, and say in the description
    which GPU and backend you tested on. An untested graph is worse than a

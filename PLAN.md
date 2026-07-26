@@ -39,8 +39,9 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 - **Model seçici mimari-farkında** — işler rol→dosya eşlemesi taşıyor, kurulu modeller
   loader düğümlerine sorularak bulunuyor, katalog girdileri kendi adım/cfg/boyut
   varsayılanlarını getiriyor
-- **Testler** — `python -m tests.smoke` (130 kontrol) ve `python -m tests.ui_smoke`
-  (6 sekme × 6 dil × 2 tema). Test çatısı yok, bağımlılık yok
+- **Testler** — `tests.smoke` (166 kontrol), `tests.ui_smoke` (6 sekme × 6 dil × 2 tema)
+  ve `tests.live` (gerçek motora karşı arayüzü sürüyor: model seç → prompt ekle →
+  kuyruğu başlat → galeriyi doğrula, 17 kontrol). Test çatısı yok, bağımlılık yok
 - **Dokümantasyon** — README (EN + TR), CONTRIBUTING, `docs/model-architectures.md`,
   `docs/gpu-backend-research-2026-07-24.md`
 

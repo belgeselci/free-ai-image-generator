@@ -197,10 +197,18 @@ iş parçacığında olur.
 ```bash
 python -m tests.smoke      # çeviriler, arka uçlar, katalog, grafikler, sertleştirme
 python -m tests.ui_smoke   # her sekmeyi her dilde ve temada kurar
+python -m tests.live       # arayüz üzerinden gerçek bir görsel üretir
 ```
 
 Test çatısına gerek yok — uygulamanın üçüncü parti bağımlılığı yok, testlerinin
 de yok.
+
+İlk ikisi için Python'dan başka bir şey gerekmiyor. `tests.live` ise çalışan bir
+motor ve kurulu bir model istiyor, yoksa temiz şekilde atlıyor; sekmeleri
+gerçekten sürüyor — model seç, prompt ekle, kuyruğu başlat, galeriyi bekle — ve
+geçici bir config ile görsel klasörü kullandığı için senin galerine dokunmuyor.
+Yeni bir model mimarisi ekledikten sonra çalıştırılması gereken test bu, çünkü
+diğer ikisinin ulaşamadığı arayüz-çekirdek kablolamasını kapsıyor.
 
 ## Sorun giderme
 

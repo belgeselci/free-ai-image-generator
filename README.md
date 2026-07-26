@@ -202,10 +202,18 @@ timer drains, so every widget call happens on the main thread.
 ```bash
 python -m tests.smoke      # translations, backends, catalog, graphs, hardening
 python -m tests.ui_smoke   # builds every tab in every language and theme
+python -m tests.live       # generates a real image through the UI
 ```
 
 No test framework needed — the app has no third-party dependencies and neither
 do its tests.
+
+The first two need nothing but Python. `tests.live` needs an engine running with
+a model installed and skips cleanly when there is none; it drives the actual tabs
+— pick a model, add a prompt, start the queue, wait for the gallery — using a
+temporary config and image folder so it leaves your own alone. It is the check
+worth running after adding a model architecture, because it covers the wiring
+between the UI and the core that the other two cannot reach.
 
 ## Troubleshooting
 

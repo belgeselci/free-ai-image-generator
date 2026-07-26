@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, ttk
 
-from core import workflow
+from core import prompts, workflow
 
 from . import widgets
 
@@ -34,12 +34,18 @@ class GenerateTab:
         body = tk.Frame(scroll.inner, bg=theme["surface"])
         body.pack(fill="both", expand=True, padx=24, pady=20)
 
-        widgets.heading(body, theme, t("gen.prompts_label")).pack(anchor="w")
+        header = tk.Frame(body, bg=theme["surface"])
+        header.pack(fill="x")
+        widgets.heading(header, theme, t("gen.prompts_label")).pack(side="left")
+        widgets.button(header, theme, t("gen.import_file"), self._import).pack(side="right")
+
         widgets.label(body, theme, t("gen.prompts_hint"), muted=True, size=9).pack(
             anchor="w", pady=(2, 8)
         )
         self._prompts = widgets.text_area(body, theme, height=8)
         self._prompts.pack(fill="x")
+        self._import_note = widgets.label(body, theme, "", muted=True, size=9, wrap=800)
+        self._import_note.pack(anchor="w", pady=(4, 0))
 
         widgets.label(body, theme, t("gen.negative_label"), weight="bold").pack(
             anchor="w", pady=(18, 0)
@@ -183,6 +189,64 @@ class GenerateTab:
         if self._model is None or not self._model.winfo_exists():
             return None
         return getattr(self, "_by_label", {}).get(self._model.get())
+
+    def _import(self) -> None:
+        """Load prompts from a file, cleaning Midjourney parameters out of them."""
+        app = self.app
+        path = filedialog.askopenfilename(
+            title=app.t("gen.import_file"),
+            filetypes=[
+                ("Prompt files", "*.txt *.json"),
+                ("Text", "*.txt"),
+                ("JSON", "*.json"),
+                ("All files", "*.*"),
+            ],
+        )
+        if not path:
+            return
+
+        try:
+            result = prompts.import_file(path)
+        except (OSError, ValueError) as exc:
+            app.error("common.error", str(exc))
+            return
+
+        if not result.prompts:
+            self._import_note.configure(text=app.t("gen.import_none"))
+            return
+
+        assert self._prompts is not None
+        self._prompts.delete("1.0", "end")
+        self._prompts.insert("1.0", "\n".join(result.prompts))
+
+        lines = [app.t("gen.import_loaded", count=len(result.prompts))]
+        if result.truncated:
+            lines.append(app.t("gen.import_truncated", count=len(result.prompts)))
+
+        if result.aspect and result.aspect_count:
+            width, height = prompts.nearest_size(result.aspect, workflow.SIZE_PRESETS)
+            for preset in workflow.SIZE_PRESETS:
+                if preset[:2] == (width, height):
+                    self._size.set(self._size_text(preset))
+                    break
+            lines.append(
+                app.t(
+                    "gen.import_aspect",
+                    count=result.aspect_count,
+                    ratio=f"{result.aspect[0]}:{result.aspect[1]}",
+                    size=f"{width}×{height}",
+                )
+            )
+
+        removed = result.dropped + result.images + result.unknown
+        if removed:
+            lines.append(app.t("gen.import_cleaned", count=removed))
+
+        per_prompt = result.seeds + result.negatives
+        if per_prompt:
+            lines.append(app.t("gen.import_per_prompt", count=per_prompt))
+
+        self._import_note.configure(text="  ".join(lines))
 
     def _sync_negative_state(self) -> None:
         """Say so when the chosen model ignores the negative prompt.

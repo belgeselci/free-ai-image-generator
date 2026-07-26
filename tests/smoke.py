@@ -390,6 +390,77 @@ def test_gpu_detection() -> None:
     check(not gpu._nvidia_is_legacy("NVIDIA GeForce RTX 4070"), "RTX 4070 is not legacy")
 
 
+def test_midjourney_prompts() -> None:
+    section("midjourney prompts")
+    from core import prompts as prompt_tools
+
+    parsed = prompt_tools.parse_midjourney(
+        "a red fox at night --ar 16:9 --stylize 250 --v 6"
+    )
+    check(parsed.text == "a red fox at night", f"parameters leave the text ({parsed.text!r})")
+    check(parsed.aspect == (16, 9), "an aspect ratio is read")
+    check(
+        sorted(parsed.dropped) == ["--stylize 250", "--v 6"],
+        f"parameters with no equivalent are reported, not silently eaten ({parsed.dropped})",
+    )
+
+    parsed = prompt_tools.parse_midjourney("x --no text, watermark --seed 42")
+    check(parsed.negative == "text, watermark", "--no becomes the negative prompt")
+    check(parsed.seed == 42, "--seed is read")
+
+    parsed = prompt_tools.parse_midjourney("hot dog::2 sandwich::-1 mustard")
+    check("(hot dog:2)" in parsed.text, f":: weights convert ({parsed.text!r})")
+    check(
+        parsed.negative == "sandwich",
+        "a negative :: weight moves to the negative prompt, which is what it meant",
+    )
+
+    parsed = prompt_tools.parse_midjourney("https://cdn.midjourney.com/a/0_0.png a cat")
+    check(parsed.images and "a cat" == parsed.text, "an image prompt URL is separated out")
+
+    parsed = prompt_tools.parse_midjourney("a castle --frobnicate 3")
+    check(
+        parsed.unknown == ["--frobnicate 3"],
+        "an unrecognised flag is reported as unknown, not as a known drop",
+    )
+
+    plain = "just a plain prompt, no flags"
+    parsed = prompt_tools.parse_midjourney(plain)
+    check(parsed.text == plain, "a prompt without parameters is left alone")
+    check(not parsed.changed, "and reports that nothing changed")
+
+    sizes = workflow.SIZE_PRESETS
+    check(
+        prompt_tools.nearest_size((16, 9), sizes) == (1344, 768),
+        "16:9 maps to the widest preset",
+    )
+    check(
+        prompt_tools.nearest_size((1, 1), sizes) == (1024, 1024),
+        "1:1 maps to a square preset",
+    )
+
+    # A file, including the annotations people leave in these collections.
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "prompts.txt"
+        path.write_text(
+            "# my collection\n"
+            "\n"
+            "a fox --ar 16:9 --v 6\n"
+            "a lighthouse --ar 16:9\n"
+            "a mug --ar 1:1\n"
+            "--ar 16:9\n",  # nothing but a parameter
+            encoding="utf-8",
+        )
+        result = prompt_tools.import_file(path)
+        check(len(result.prompts) == 3, f"three usable prompts read ({len(result.prompts)})")
+        check(result.skipped == 3, f"comment, blank and empty lines skipped ({result.skipped})")
+        check(result.aspect == (16, 9), "the majority aspect ratio wins")
+        check(result.aspect_count == 2, f"and reports how many agreed ({result.aspect_count})")
+        check(result.dropped == 1, "dropped parameters are counted across the file")
+
+
 def test_client_offline_behaviour() -> None:
     section("engine client, with nothing listening")
     from core.comfy import ComfyClient
@@ -427,6 +498,7 @@ def main() -> int:
         test_workflow,
         test_filename_hardening,
         test_gpu_detection,
+        test_midjourney_prompts,
         test_client_offline_behaviour,
         test_formatting,
     ):

@@ -71,11 +71,15 @@ detaylar araştırma belgesinin "EK 2" bölümünde.
       satırı, başlatıcı yorumları. Çeviri metinlerindeki gömülü isim `{app}` yer
       tutucusuna çevrildi, yani bundan sonra isim değişirse çevirilere dokunulmayacak.
       Kullanılmayan `app.title` anahtarı silindi (arayüz `APP_NAME`'i doğrudan okuyor)
-- [ ] **`SOURCE_URL`'i düzelt** — `core/__init__.py` içinde hâlâ yer tutucu.
-      Depo adı artık belli (`free-ai-image-generator`), eksik olan **GitHub kullanıcı
-      adı / organizasyon**. Hakkında sekmesindeki "Kaynak kod" ve "Sorun bildir"
-      düğmeleri ile README'lerdeki `git clone` satırı buraya bakıyor
-- [ ] GitHub'a push (uzak depo ve kimlik bilgileri sende)
+- [x] ~~`SOURCE_URL`'i düzelt~~ — `https://github.com/belgeselci/free-ai-image-generator`.
+      Hakkında sekmesindeki iki düğme ve README'lerdeki `git clone` satırı buna bakıyor
+- [ ] **GitHub'da boş depo oluştur** — `belgeselci/free-ai-image-generator`, herkese açık.
+      **README, .gitignore veya lisans eklenmeden** (hepsi depoda zaten var; eklenirse
+      ilk push çakışır). Hazır bağlantı:
+      `https://github.com/new?name=free-ai-image-generator&visibility=public`
+- [ ] **Push** — `origin` remote'u eklendi, dal `main`. Kimlik bu makinede Git Credential
+      Manager'da kayıtlı (`belgeselci`), ek kurulum gerekmiyor. Depo oluşturulunca
+      `git push -u origin main` yeterli
 
 ## Sonraya bırakılanlar
 

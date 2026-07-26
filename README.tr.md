@@ -75,8 +75,8 @@ ComfyUI'yi aç — ikisi sorunsuz bir arada durur ve aynı model klasörünü pa
 ## Hızlı başlangıç
 
 ```bash
-git clone https://github.com/canak/render.git
-cd render
+git clone https://github.com/belgeselci/free-ai-image-generator.git
+cd free-ai-image-generator
 python app.py
 ```
 

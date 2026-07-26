@@ -39,4 +39,4 @@ NEGATIVE_DEFAULT = (
     "text, signature, oversaturated"
 )
 
-SOURCE_URL = "https://github.com/canak/render"
+SOURCE_URL = "https://github.com/belgeselci/free-ai-image-generator"

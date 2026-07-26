@@ -77,8 +77,8 @@ open ComfyUI directly — the two coexist fine and share the same models folder.
 ## Quick start
 
 ```bash
-git clone https://github.com/canak/render.git
-cd render
+git clone https://github.com/belgeselci/free-ai-image-generator.git
+cd free-ai-image-generator
 python app.py
 ```
 

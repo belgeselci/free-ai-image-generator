@@ -114,14 +114,23 @@ Kurulum komutları kodda değil [`backends.json`](backends.json) içinde. Bir
 
 ## Modeller
 
-Sihirbaz yalnızca hem hesapsız indirebildiği **hem de** üretim yapabildiği
-modelleri sunar. Şu an bu, Stable Diffusion XL 1.0.
+Bir model üç barajı geçtikten sonra sunulur: ağırlıklar hesapsız iniyor olacak,
+grafiği yazılmış olacak, ve biriyle gerçekten görsel üretilmiş olacak.
 
-Üç model daha araştırıldı, indirilebilirliği doğrulandı ve iş akışı grafiği
-bekliyor — FLUX.2 klein 4B (Apache-2.0), HiDream-O1 (MIT) ve Z-Image Turbo
-(Apache-2.0). [`models.json`](models.json) içinde `candidates` altında, her biri
-için tam olarak neyin eksik olduğu yazılı. Birini eklemek kendi içinde bütün bir
-katkı olur; [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak.
+| Model | Lisans | İndirme | Adım | Not |
+|---|---|---|---|---|
+| **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8,3 GB | 4 | Önerilen. Distilled olduğu için SDXL'in çok altında sürede üretiyor. Negatif prompt kullanmıyor. macOS'ta yok — fp8 MPS'te hesaplanamıyor |
+| Stable Diffusion XL 1.0 | OpenRAIL++-M | 6,6 GB | 24 | Tek dosya, Apple Silicon dahil her yerde çalışır, LoRA ve ControlNet ekosistemi eşsiz |
+
+macOS'ta FLUX.2 girdisi kendiliğinden filtrelenir ve varsayılan SDXL olur.
+
+İki model daha araştırıldı ve indirilebilirliği doğrulandı ama hâlâ grafik
+bekliyor — HiDream-O1 (MIT) ve Z-Image Turbo (Apache-2.0).
+[`models.json`](models.json) içinde `candidates` altında, her birinde neyin
+eksik olduğunu söyleyen bir `blocked_on` notu var. Birini eklemek kendi içinde
+bütün bir katkı olur: doğru grafiği tahmin etmek yerine ComfyUI'nin kendi
+şablonlarından nasıl çıkaracağını
+[docs/model-architectures.md](docs/model-architectures.md) anlatıyor.
 
 Model lisansları modelin kendisine aittir. Uygulama her indirme düğmesinin
 yanında lisansı ve ticari kullanıma açık olup olmadığını gösterir, ama lisansı

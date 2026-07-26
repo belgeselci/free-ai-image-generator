@@ -1,7 +1,8 @@
 # Render — Açık Kaynak Dönüşüm Durumu
 
 > Son güncelleme: 26 Temmuz 2026
-> Kod yazıldı ve test edildi. **Yayına çıkmadan önce yapılacaklar aşağıda.**
+> Kod yazıldı, **gerçek donanımda uçtan uca doğrulandı**. Yayına çıkmadan önce
+> yapılacaklar aşağıda — ikisi senin kararın.
 
 ## Amaç
 
@@ -20,58 +21,66 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 
 ## Yapıldı
 
-- **Repo iskeleti** — `git init`, MIT lisans, `.gitignore`, `.gitattributes`, 3 commit
+- **Repo iskeleti** — `git init`, MIT lisans, `.gitignore`, `.gitattributes`
 - **Mimari** — tek 762 satırlık dosya `core/` (Tkinter yok, tek başına test edilebilir)
-  ve `ui/` olarak ayrıldı; kurulum reçeteleri ve model kataloğu koddan çıkıp
-  `backends.json` / `models.json` veri dosyalarına taşındı
-- **6 dil** — 171 anahtar, hepsi birebir tutarlı; ilk açılışta sistem dilinden algılanıyor.
-  Dil eklemek = bir JSON dosyası + bir sözlük satırı, kod değişmiyor
+  ve `ui/` olarak ayrıldı; kurulum reçeteleri ve model kataloğu `backends.json` /
+  `models.json` veri dosyalarına taşındı
+- **6 dil** — 172 anahtar, hepsi birebir tutarlı; ilk açılışta sistem dilinden algılanıyor
 - **Kurulum sihirbazı** — GPU tespiti (Windows/Linux/macOS), AMD kartlarının gfx hedefine
-  eşlenmesi, Windows'ta resmî hazır ComfyUI arşivi (System32'deki bsdtar ile açılıyor,
-  harici araç gerekmiyor), diğer platformlarda git clone + venv + torch + requirements.
-  İndirmeler kaldığı yerden devam ediyor, iptal yarım dosya bırakmıyor, disk alanı önden kontrol
-- **Araştırmadan gelen düzeltmeler** — cu121→cu130/cu126, Intel DirectML→XPU,
-  CPU kullanıcısına CUDA torch kurma hatası, torch-directml'in tamamen çıkarılması,
-  AMD Windows'ta nightly yerine kararlı `repo.amd.com` index'i, Python 3.14.1'in reddi
-- **Güvenlik** — model indirmede sertifika doğrulaması geri geldi (eski `render_app.py:695`),
-  motorun verdiği dosya adları yazılmadan önce yaprak isme indiriliyor
-- **Testler** — `python -m tests.smoke` (94 kontrol) ve `python -m tests.ui_smoke`
+  eşlenmesi, Windows'ta resmî hazır ComfyUI arşivi, diğer platformlarda git clone + venv
+- **İki model mimarisi** — `checkpoint` (SDXL ve tek dosya checkpoint'ler) ve `flux2`
+  (üç dosyalı FLUX.2 klein). İkisi de gerçek üretimle doğrulandı
+- **Model seçici mimari-farkında** — işler rol→dosya eşlemesi taşıyor, kurulu modeller
+  loader düğümlerine sorularak bulunuyor, katalog girdileri kendi adım/cfg/boyut
+  varsayılanlarını getiriyor
+- **Testler** — `python -m tests.smoke` (130 kontrol) ve `python -m tests.ui_smoke`
   (6 sekme × 6 dil × 2 tema). Test çatısı yok, bağımlılık yok
-- **Dokümantasyon** — README (EN + TR), CONTRIBUTING (dil/backend/mimari ekleme rehberi),
-  `docs/showcase/` ve `docs/screenshots/`
+- **Dokümantasyon** — README (EN + TR), CONTRIBUTING, `docs/model-architectures.md`,
+  `docs/gpu-backend-research-2026-07-24.md`
+
+## Gerçek donanımda doğrulanan (26 Temmuz, RX 7800 XT)
+
+| Aşama | Sonuç |
+|---|---|
+| Motor kurulumu | 1,6 GB, 7,3 dk. **7-Zip olmadan** açıldı (System32 bsdtar) |
+| ROCm | `torch 2.9.1+rocm7.2.1`, `cuda_available=True`, 16368 MB VRAM |
+| Motor başlatma | 79 sn (ROCm ilk yükleme), `/api` öneki probu çalıştı |
+| SDXL indirme | 6,6 GB, 17,7 dk, bayt bayt `Content-Length` ile aynı |
+| SDXL üretimi | 1024×1024, 24 adım, 100 sn (model yüklemesi dahil) |
+| FLUX.2 indirme | 8,3 GB (3 dosya), 27,7 dk |
+| FLUX.2 üretimi | 1024×1024, 4 adım, **20 sn** |
+
+Kurulum sırasında araştırmanın iki yanlışı da ortaya çıktı ve kaynak koddan düzeltildi —
+detaylar araştırma belgesinin "EK 2" bölümünde.
 
 ## Yayına çıkmadan önce yapılacaklar
 
-- [ ] **Proje ismine karar ver.** Şu an "Render" olarak geçiyor. Değişirse dokunulacak yerler:
+- [ ] **Proje ismine karar ver.** Şu an "Render". Değişirse dokunulacak yerler:
       `core/__init__.py` (`APP_NAME`, `SOURCE_URL`), README başlıkları, `LICENSE` telif satırı
-- [ ] **`SOURCE_URL`'i düzelt** — `core/__init__.py` içinde şu an `github.com/canak/render`
-      yer tutucusu. Hakkında sekmesindeki "Kaynak kod" ve "Sorun bildir" düğmeleri buraya gidiyor.
-      README'deki `git clone` adresi de aynı
-- [ ] **Sihirbazı gerçek kurulumla dene.** Kod yazıldı ama uçtan uca çalıştırılmadı:
-      ComfyUI arşivi indirme (~1,8 GB) + açma + motoru başlatma + SDXL indirme (~6,9 GB) +
-      gerçek bir görsel üretme. Bu tek gerçek doğrulama adımı ve ~9 GB indirme demek
-- [ ] GitHub'a push (uzak depo ve kimlik bilgileri kullanıcıda)
+- [ ] **`SOURCE_URL`'i düzelt** — `core/__init__.py` içinde `github.com/canak/render`
+      yer tutucusu. Hakkında sekmesindeki iki düğme ve README'deki `git clone` adresi buraya bakıyor
+- [ ] GitHub'a push (uzak depo ve kimlik bilgileri sende)
+- [ ] Ekran görüntülerini tazele — `docs/screenshots/` FLUX.2 eklenmeden önce alınmıştı
 
 ## Sonraya bırakılanlar
 
-- **Yeni model mimarileri.** Şu an sadece `checkpoint` grafiği var (SDXL ve tek dosya
-  checkpoint'ler). FLUX.2 klein 4B, HiDream-O1 ve Z-Image Turbo araştırıldı, lisansları uygun,
-  hesapsız indirilebilirliği doğrulandı — ama grafikleri yazılmadı. `models.json` içinde
-  `candidates` altında, her biri için neyin eksik olduğu yazılı. Test edilemeyen bir grafik
-  yazmak, kullanıcıya gigabaytları indirttikten sonra patlamak demek olduğu için bilinçli
-  olarak bekletildi
-- **Rehber sekmesi sadeleşti.** Orijinaldeki difüzyon/CFG/örnekleyici kavram anlatımı yerine
-  7 pratik bölüm var. Derinlik istenirse ayrı bir `docs/` sayfası daha uygun olur
+- **HiDream-O1 ve Z-Image Turbo mimarileri.** `models.json` içinde `candidates` altında,
+  her birinde neyin eksik olduğu yazılı. Grafiği çıkarma yöntemi
+  `docs/model-architectures.md`'de anlatıldı; artık çok dosyalı model altyapısı hazır
+  olduğu için ikisi de sadece bir builder + gerçek üretim testi
+- **WSL2 + ROCm** arka uç olarak eklenmedi. Araştırmaya göre RX 7800 XT'yi adıyla
+  listeleyen tek yol, ama kurulumu bir Linux dağıtımı kurmayı gerektiriyor. Native
+  Windows ROCm bu makinede sorunsuz çalıştığı için aciliyeti kalmadı
+- **`patientx-cfz/comfyui-rocm` incelenmedi.** Bizim sihirbazın AMD'ye özel hali
+- **Rehber sekmesi sadeleşti.** Orijinaldeki difüzyon/CFG/örnekleyici kavram anlatımı
+  yerine 7 pratik bölüm var. Derinlik istenirse ayrı bir `docs/` sayfası daha uygun
   (6 dile çevrilmesi gerekmez)
-- **WSL2 + ROCm** arka uç olarak eklenmedi. Araştırmaya göre RX 7800 XT'yi adıyla listeleyen
-  tek yol ve tam ROCm yığınını veriyor, ama kurulumu bir Linux dağıtımı kurmayı gerektiriyor —
-  sihirbazın kapsamına girer mi, karar verilmeli
-- **`patientx-cfz/comfyui-rocm` incelenmedi.** Bizim sihirbazın AMD'ye özel hali;
-  ya öğrenilecek bir referans ya da farkımızı netleştirmemiz gereken bir işaret
 
 ## Kaynak belgeler
 
 - [docs/gpu-backend-research-2026-07-24.md](docs/gpu-backend-research-2026-07-24.md) —
-  kurulum matrisi, iki araştırma turu. ⚠️ Bu alan hızlı eskiyor; birkaç ay sonra
-  sürüm numaraları ve URL'ler yeniden doğrulanmalı
-- Orijinal tek dosyalık sürüm ilk commit'te duruyor: `git show a77cc8b`
+  kurulum matrisi + gerçek kurulumdan gelen düzeltmeler. ⚠️ Sürüm ve URL bilgisi hızlı
+  eskir; birkaç ay sonra yeniden doğrulanmalı
+- [docs/model-architectures.md](docs/model-architectures.md) — grafikler ve yeni mimari
+  ekleme yöntemi
+- Orijinal tek dosyalık sürüm ilk commit'te: `git show a77cc8b`

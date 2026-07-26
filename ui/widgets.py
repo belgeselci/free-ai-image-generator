@@ -198,6 +198,10 @@ def entry(parent: tk.Misc, theme: Theme, textvariable: tk.StringVar | None = Non
         textvariable=textvariable,
         bg=theme["surface_alt"],
         fg=theme["text"],
+        # Tk's default disabled colours are a light grey that looks like a hole
+        # in a dark theme.
+        disabledbackground=theme["surface"],
+        disabledforeground=theme["muted"],
         insertbackground=theme["text"],
         selectbackground=theme["primary"],
         selectforeground=theme["primary_text"],

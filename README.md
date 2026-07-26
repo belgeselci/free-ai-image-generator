@@ -118,14 +118,25 @@ vendor moves an index URL, that file is the only thing that needs changing.
 
 ## Models
 
-The wizard only offers models it can both download without an account **and**
-generate with. Right now that is Stable Diffusion XL 1.0.
+A model is only offered once it clears three bars: the weights download without
+an account, a workflow graph exists for it, and somebody has generated a real
+image with it.
 
-Three more are researched, verified downloadable and waiting on a workflow
-graph — FLUX.2 klein 4B (Apache-2.0), HiDream-O1 (MIT) and Z-Image Turbo
-(Apache-2.0). They are listed under `candidates` in
-[`models.json`](models.json) with exactly what is missing for each. Adding one
-is a self-contained contribution; see [CONTRIBUTING.md](CONTRIBUTING.md).
+| Model | License | Download | Steps | Notes |
+|---|---|---|---|---|
+| **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8.3 GB | 4 | Recommended. Distilled, so it generates in a fraction of SDXL's time. No negative prompt. Not on macOS — fp8 cannot compute on MPS |
+| Stable Diffusion XL 1.0 | OpenRAIL++-M | 6.6 GB | 24 | Single file, runs everywhere including Apple Silicon, unmatched LoRA and ControlNet ecosystem |
+
+On macOS the FLUX.2 entry is filtered out automatically and SDXL becomes the
+default.
+
+Two more are researched and verified downloadable but still need a graph —
+HiDream-O1 (MIT) and Z-Image Turbo (Apache-2.0). They sit under `candidates` in
+[`models.json`](models.json), each with a `blocked_on` note saying exactly what
+is left. Adding one is a self-contained contribution: see
+[docs/model-architectures.md](docs/model-architectures.md), which documents how
+to get a correct graph out of the templates ComfyUI itself ships instead of
+guessing.
 
 Model licenses are the model's own. The app shows the license and whether
 commercial use is allowed next to each download button, but read the license

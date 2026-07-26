@@ -159,11 +159,17 @@ class GenerateTab:
             self._model.configure(values=list(self._by_label), state="readonly")
             remembered = app.cfg["last_model"]
             match = next((c for c in choices if c.key == remembered), None)
-            if match is None:
+            fresh = match is None
+            if fresh:
                 # Catalogue entries know their architecture and their tuned
                 # defaults, so prefer one of those over a loose file.
                 match = next((c for c in choices if c.from_catalog), choices[0])
             self._model.set(match.label)
+            if fresh:
+                # Landing on a model the user did not choose last time means the
+                # remembered step count belongs to a different model, and across
+                # architectures that number is not transferable.
+                self._apply_model_defaults(match)
         else:
             placeholder = app.t(
                 "gen.model_loading" if app.engine_alive else "gen.model_none"
@@ -199,14 +205,16 @@ class GenerateTab:
             )
 
     def _on_model_selected(self, _event=None) -> None:
-        """Pull in the model's own defaults.
+        """Pull in the model's own defaults after the user switches model.
 
         Architectures differ by an order of magnitude here — SDXL wants ~24
         steps, FLUX.2 klein is a 4-step model — so keeping the previous number
         after a switch would quietly produce a slow or poor result.
         """
         self._sync_negative_state()
-        choice = self._selected_choice()
+        self._apply_model_defaults(self._selected_choice())
+
+    def _apply_model_defaults(self, choice) -> None:
         if choice is None:
             return
         if choice.default_steps:

@@ -62,12 +62,11 @@ EmptyLatentImage ─────────────────────
 
 `KSampler` carries seed, steps, cfg 7.0, `dpmpp_2m` / `karras`, denoise 1.0.
 
-## Verified, not yet implemented
-
 ### `flux2` — FLUX.2 klein 4B and 9B
 
-Topology taken from `image_flux2_klein_text_to_image.json` and every input name
-confirmed against a running 0.28.0 engine. All node classes exist in that build.
+Topology taken from `image_flux2_klein_text_to_image.json`, every input name
+confirmed against a running 0.28.0 engine, and verified by generating a real
+image: 1024×1024 in 4 steps, 20 seconds on an RX 7800 XT through ROCm.
 
 ```
 UNETLoader(unet_name, weight_dtype="default")        -> MODEL
@@ -110,22 +109,14 @@ Notes:
   `qwen_3_4b.safetensors`). The fp8 variants in our catalogue are the same
   graph with different filenames.
 
-**What blocks it:** this app currently carries one model name per job
-(`Job.model`, a string) and the UI's dropdown is filled from
-`client.checkpoints()`, which only lists `models/checkpoints`. FLUX.2 needs
-three files from three folders — `diffusion_models`, `text_encoders`, `vae`.
+Getting here needed a refactor as much as a graph. The app used to carry one
+model name per job and fill its dropdown from `client.checkpoints()`, which
+lists only `models/checkpoints`; FLUX.2 needs three files from three folders.
+Jobs now carry a role→filename mapping, `ModelChoice` is the unit the UI passes
+around, and installed models are resolved by asking each loader node what it
+offers. Anything multi-file inherits that work.
 
-So the model selector has to become architecture-aware before a second
-architecture can be offered. The clean shape, given `models.json` already
-records the exact filenames per model:
-
-- the dropdown lists **installed catalogue entries** by label, each carrying its
-  architecture and its file set
-- plus any loose checkpoint found in `models/checkpoints`, as `checkpoint`
-- `Job` carries the whole model spec instead of a bare name, and
-  `workflow.build()` receives it
-
-That refactor is the prerequisite, not the graph.
+## Verified, not yet implemented
 
 ### `z-image` and `hidream-o1`
 

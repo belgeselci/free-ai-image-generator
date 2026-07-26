@@ -140,10 +140,25 @@ class ComfyClient:
     def outcome(self, prompt_id: str) -> tuple[str, dict | None]:
         """Poll one job. Returns ``(state, image)``.
 
-        State is ``pending``, ``done`` or ``error``. ``image`` is the first
-        output image descriptor when done.
+        State is ``pending``, ``done``, ``error`` or ``unreachable``. ``image``
+        is the first output image descriptor when done.
+
+        ``unreachable`` matters: an engine that has died looks exactly like a
+        slow one if the caller cannot tell the difference, and waiting out a
+        full generation timeout on a closed socket wastes a quarter of an hour.
         """
-        entry = self.history(prompt_id).get(prompt_id)
+        try:
+            raw = self._get(f"/history/{prompt_id}", timeout=10)
+        except urllib.error.HTTPError:
+            # The server answered, it just did not like the request. Still alive.
+            return "pending", None
+        except (urllib.error.URLError, OSError, TimeoutError):
+            return "unreachable", None
+
+        try:
+            entry = (json.loads(raw) or {}).get(prompt_id)
+        except ValueError:
+            return "pending", None
         if not entry:
             return "pending", None
 

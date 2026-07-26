@@ -26,6 +26,8 @@ CANCELLED = "cancelled"
 #: How long to wait for one image before giving up (seconds).
 JOB_TIMEOUT = 900.0
 _POLL_INTERVAL = 1.5
+#: Consecutive unreachable polls before calling the engine dead (~7 seconds).
+_UNREACHABLE_LIMIT = 5
 
 
 @dataclass
@@ -224,14 +226,24 @@ class JobRunner:
     def _generate(self, graph: dict) -> Path:
         prompt_id = self.client.submit(graph)
         deadline = time.monotonic() + JOB_TIMEOUT
+        unreachable = 0
 
         while time.monotonic() < deadline:
             time.sleep(_POLL_INTERVAL)
             state, image = self.client.outcome(prompt_id)
+
             if state == "done" and image:
                 return self._save(image)
             if state == "error":
                 raise ComfyError("engine reported a failure")
+            if state == "unreachable":
+                # A few consecutive misses, not one: a busy engine can drop a
+                # poll. A dead one never comes back.
+                unreachable += 1
+                if unreachable >= _UNREACHABLE_LIMIT:
+                    raise ComfyError("engine stopped responding")
+            else:
+                unreachable = 0
         raise TimeoutError
 
 

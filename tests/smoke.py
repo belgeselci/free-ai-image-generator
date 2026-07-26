@@ -361,6 +361,28 @@ def test_gpu_detection() -> None:
     check(not gpu._nvidia_is_legacy("NVIDIA GeForce RTX 4070"), "RTX 4070 is not legacy")
 
 
+def test_client_offline_behaviour() -> None:
+    section("engine client, with nothing listening")
+    from core.comfy import ComfyClient
+
+    # Port 1 is privileged and never has a ComfyUI on it.
+    client = ComfyClient(port=1)
+    check(client.alive(timeout=1) is False, "alive() reports False, does not raise")
+    check(client.checkpoints() == [], "checkpoints() degrades to an empty list")
+    check(client.available_files("UNETLoader", "unet_name") == [], "available_files() too")
+
+    state, image = client.outcome("nonexistent")
+    check(
+        state == "unreachable",
+        f"outcome() distinguishes a dead engine from a slow one (got {state!r})",
+    )
+    check(image is None, "no image comes back from a dead engine")
+
+    from core import catalog
+
+    check(catalog.resolve_installed(client) == [], "no models resolve without an engine")
+
+
 def test_formatting() -> None:
     section("helpers")
     check(fmt_bytes(512) == "512 B", "bytes")
@@ -376,6 +398,7 @@ def main() -> int:
         test_workflow,
         test_filename_hardening,
         test_gpu_detection,
+        test_client_offline_behaviour,
         test_formatting,
     ):
         test()

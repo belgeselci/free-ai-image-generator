@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render - launcher for Linux and macOS.
+# Free AI Image Generator - launcher for Linux and macOS.
 set -euo pipefail
 cd "$(dirname "$0")"
 

@@ -1,5 +1,4 @@
 {
-  "app.title": "Render",
   "app.tagline": "Local AI image generation, on your own GPU",
   "nav.generate": "Generate",
   "nav.queue": "Queue",
@@ -81,7 +80,7 @@
   "gallery.refresh": "Refresh",
   "gallery.open_image_folder": "Open images folder",
   "setup.title": "Setup",
-  "setup.intro": "Render is a client. It needs an engine (ComfyUI) and a model to do the actual work. This tab installs both.",
+  "setup.intro": "{app} is a client. It needs an engine (ComfyUI) and a model to do the actual work. This tab installs both.",
   "setup.rescan": "Re-check",
   "setup.scanning": "Checking…",
   "setup.hardware": "Your hardware",
@@ -147,7 +146,7 @@
   "setup.manual_hint": "If the automatic install fails, run this yourself:",
   "guide.title": "Guide",
   "guide.how_it_works_h": "How this works",
-  "guide.how_it_works_b": "Render is the front end. The actual image generation happens in ComfyUI, which runs on your own machine and uses your graphics card. Nothing you type or generate leaves your computer.",
+  "guide.how_it_works_b": "{app} is the front end. The actual image generation happens in ComfyUI, which runs on your own machine and uses your graphics card. Nothing you type or generate leaves your computer.",
   "guide.first_run_h": "First run",
   "guide.first_run_b": "Open the Setup tab and install the engine. It downloads a few gigabytes once. After that the engine starts in seconds and works offline.",
   "guide.writing_prompts_h": "Writing prompts",

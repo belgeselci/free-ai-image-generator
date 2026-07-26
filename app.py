@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Render — entry point.
+"""Free AI Image Generator — entry point.
 
 Run with::
 
@@ -23,7 +23,8 @@ def main() -> int:
         running = ".".join(str(part) for part in sys.version_info[:3])
         wanted = ".".join(str(part) for part in MIN_PYTHON)
         print(
-            f"Render needs Python {wanted} or newer; this is {running}.",
+            f"Free AI Image Generator needs Python {wanted} or newer; "
+            f"this is {running}.",
             file=sys.stderr,
         )
         return 1

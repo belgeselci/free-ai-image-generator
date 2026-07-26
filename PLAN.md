@@ -1,4 +1,4 @@
-# Render — Açık Kaynak Dönüşüm Durumu
+# Free AI Image Generator — Açık Kaynak Dönüşüm Durumu
 
 > Son güncelleme: 26 Temmuz 2026
 > Kod yazıldı, **gerçek donanımda uçtan uca doğrulandı**. Yayına çıkmadan önce
@@ -17,7 +17,7 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 | Arayüz | Sadece Tkinter masaüstü. Web arayüzü kaldırıldı |
 | Kurulum | Tam otomatik sihirbaz (Kurulum sekmesi) |
 | Lisans | MIT |
-| İsim | **Hâlâ karar verilmedi** — şu an her yerde "Render" |
+| İsim | **Free AI Image Generator** (26 Temmuz 2026'da kararlaştırıldı) |
 
 ## Yapıldı
 
@@ -66,10 +66,15 @@ detaylar araştırma belgesinin "EK 2" bölümünde.
 
 ## Yayına çıkmadan önce yapılacaklar
 
-- [ ] **Proje ismine karar ver.** Şu an "Render". Değişirse dokunulacak yerler:
-      `core/__init__.py` (`APP_NAME`, `SOURCE_URL`), README başlıkları, `LICENSE` telif satırı
-- [ ] **`SOURCE_URL`'i düzelt** — `core/__init__.py` içinde `github.com/canak/render`
-      yer tutucusu. Hakkında sekmesindeki iki düğme ve README'deki `git clone` adresi buraya bakıyor
+- [x] ~~Proje ismine karar ver~~ — **Free AI Image Generator**. Uygulandı:
+      `core/__init__.py` (`APP_NAME` + `APP_SLUG`), README başlıkları, `LICENSE` telif
+      satırı, başlatıcı yorumları. Çeviri metinlerindeki gömülü isim `{app}` yer
+      tutucusuna çevrildi, yani bundan sonra isim değişirse çevirilere dokunulmayacak.
+      Kullanılmayan `app.title` anahtarı silindi (arayüz `APP_NAME`'i doğrudan okuyor)
+- [ ] **`SOURCE_URL`'i düzelt** — `core/__init__.py` içinde hâlâ yer tutucu.
+      Depo adı artık belli (`free-ai-image-generator`), eksik olan **GitHub kullanıcı
+      adı / organizasyon**. Hakkında sekmesindeki "Kaynak kod" ve "Sorun bildir"
+      düğmeleri ile README'lerdeki `git clone` satırı buraya bakıyor
 - [ ] GitHub'a push (uzak depo ve kimlik bilgileri sende)
 
 ## Sonraya bırakılanlar

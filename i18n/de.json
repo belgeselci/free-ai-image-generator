@@ -1,5 +1,4 @@
 {
-  "app.title": "Render",
   "app.tagline": "Lokale KI-Bildgenerierung auf der eigenen Grafikkarte",
   "nav.generate": "Erzeugen",
   "nav.queue": "Warteschlange",
@@ -81,7 +80,7 @@
   "gallery.refresh": "Aktualisieren",
   "gallery.open_image_folder": "Bilderordner öffnen",
   "setup.title": "Einrichtung",
-  "setup.intro": "Render ist ein Client. Für die eigentliche Arbeit braucht es eine Engine (ComfyUI) und ein Modell. Dieser Tab installiert beides.",
+  "setup.intro": "{app} ist ein Client. Für die eigentliche Arbeit braucht es eine Engine (ComfyUI) und ein Modell. Dieser Tab installiert beides.",
   "setup.rescan": "Neu prüfen",
   "setup.scanning": "Wird geprüft…",
   "setup.hardware": "Deine Hardware",
@@ -147,7 +146,7 @@
   "setup.manual_hint": "Wenn die automatische Installation scheitert, führe das selbst aus:",
   "guide.title": "Anleitung",
   "guide.how_it_works_h": "Wie das funktioniert",
-  "guide.how_it_works_b": "Render ist die Oberfläche. Die eigentliche Bildgenerierung passiert in ComfyUI, das auf deinem Rechner läuft und deine Grafikkarte nutzt. Nichts, was du eingibst oder erzeugst, verlässt deinen Computer.",
+  "guide.how_it_works_b": "{app} ist die Oberfläche. Die eigentliche Bildgenerierung passiert in ComfyUI, das auf deinem Rechner läuft und deine Grafikkarte nutzt. Nichts, was du eingibst oder erzeugst, verlässt deinen Computer.",
   "guide.first_run_h": "Erster Start",
   "guide.first_run_b": "Öffne den Tab Einrichtung und installiere die Engine. Dabei werden einmalig einige Gigabyte geladen. Danach startet sie in Sekunden und arbeitet offline.",
   "guide.writing_prompts_h": "Prompts schreiben",

@@ -5,7 +5,7 @@ from __future__ import annotations
 import tkinter as tk
 import webbrowser
 
-from core import SOURCE_URL, VERSION, backends
+from core import APP_NAME, SOURCE_URL, VERSION, backends
 
 from . import widgets
 
@@ -43,7 +43,9 @@ class GuideTab:
             widgets.label(
                 block,
                 theme,
-                t(f"guide.{section}_b"),
+                # Passed to every section: str.format ignores fields a string
+                # does not use, so only the ones that mention the app pick it up.
+                t(f"guide.{section}_b", app=APP_NAME),
                 muted=True,
                 size=10,
                 wrap=820,

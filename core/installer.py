@@ -27,11 +27,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import ENGINE_DIR, VERSION, backends, catalog, engine
+from . import APP_SLUG, ENGINE_DIR, SOURCE_URL, VERSION, backends, catalog, engine
 
 _IS_WINDOWS = platform.system() == "Windows"
 _NO_WINDOW = 0x08000000 if _IS_WINDOWS else 0
-_USER_AGENT = f"Render/{VERSION} (+https://github.com/canak/render)"
+_USER_AGENT = f"{APP_SLUG}/{VERSION} (+{SOURCE_URL})"
 _CHUNK = 1 << 20  # 1 MiB
 
 Event = Callable[[str, object], None]

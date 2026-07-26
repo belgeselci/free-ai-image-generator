@@ -37,6 +37,9 @@ class MainWindow:
         self.root = root
         self.cfg = Config()
 
+        # The product name appears inside translated prose, so it is registered
+        # once here rather than passed at each call site.
+        i18n.set_globals(app=APP_NAME)
         i18n.set_language(self.cfg["language"] or i18n.detect_language())
         self.theme = Theme(self.cfg["theme"])
 

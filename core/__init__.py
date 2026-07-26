@@ -9,7 +9,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-APP_NAME = "Render"
+APP_NAME = "Free AI Image Generator"
+#: Short form for places that want a token rather than a title: user agents,
+#: filenames, a window title on a narrow screen.
+APP_SLUG = "free-ai-image-generator"
 VERSION = "2.0.0"
 
 #: Repository / install root — the directory holding app.py.

@@ -1,5 +1,4 @@
 {
-  "app.title": "Render",
   "app.tagline": "Generación local de imágenes con IA, en tu propia GPU",
   "nav.generate": "Generar",
   "nav.queue": "Cola",
@@ -81,7 +80,7 @@
   "gallery.refresh": "Actualizar",
   "gallery.open_image_folder": "Abrir la carpeta de imágenes",
   "setup.title": "Instalación",
-  "setup.intro": "Render es un cliente. Necesita un motor (ComfyUI) y un modelo para hacer el trabajo real. Esta pestaña instala ambos.",
+  "setup.intro": "{app} es un cliente. Necesita un motor (ComfyUI) y un modelo para hacer el trabajo real. Esta pestaña instala ambos.",
   "setup.rescan": "Volver a comprobar",
   "setup.scanning": "Comprobando…",
   "setup.hardware": "Tu hardware",
@@ -147,7 +146,7 @@
   "setup.manual_hint": "Si la instalación automática falla, ejecuta esto tú mismo:",
   "guide.title": "Guía",
   "guide.how_it_works_h": "Cómo funciona",
-  "guide.how_it_works_b": "Render es la interfaz. La generación de imágenes ocurre en ComfyUI, que se ejecuta en tu propia máquina y usa tu tarjeta gráfica. Nada de lo que escribes o generas sale de tu ordenador.",
+  "guide.how_it_works_b": "{app} es la interfaz. La generación de imágenes ocurre en ComfyUI, que se ejecuta en tu propia máquina y usa tu tarjeta gráfica. Nada de lo que escribes o generas sale de tu ordenador.",
   "guide.first_run_h": "Primer arranque",
   "guide.first_run_b": "Abre la pestaña Instalación e instala el motor. Descarga unos gigabytes una sola vez. Después arranca en segundos y funciona sin internet.",
   "guide.writing_prompts_h": "Escribir prompts",

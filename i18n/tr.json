@@ -1,5 +1,4 @@
 {
-  "app.title": "Render",
   "app.tagline": "Kendi ekran kartında, yerel yapay zekâ görsel üretimi",
   "nav.generate": "Üret",
   "nav.queue": "Kuyruk",
@@ -81,7 +80,7 @@
   "gallery.refresh": "Yenile",
   "gallery.open_image_folder": "Görseller klasörünü aç",
   "setup.title": "Kurulum",
-  "setup.intro": "Render bir istemcidir. Asıl işi yapacak bir motora (ComfyUI) ve bir modele ihtiyacı var. Bu sekme ikisini de kurar.",
+  "setup.intro": "{app} bir istemcidir. Asıl işi yapacak bir motora (ComfyUI) ve bir modele ihtiyacı var. Bu sekme ikisini de kurar.",
   "setup.rescan": "Yeniden kontrol et",
   "setup.scanning": "Kontrol ediliyor…",
   "setup.hardware": "Donanımın",
@@ -147,7 +146,7 @@
   "setup.manual_hint": "Otomatik kurulum başarısız olursa bunu kendin çalıştır:",
   "guide.title": "Rehber",
   "guide.how_it_works_h": "Nasıl çalışır",
-  "guide.how_it_works_b": "Render ön yüzdür. Asıl görsel üretimi, kendi makinende çalışan ve ekran kartını kullanan ComfyUI'de olur. Yazdığın hiçbir şey ve ürettiğin hiçbir görsel bilgisayarından çıkmaz.",
+  "guide.how_it_works_b": "{app} ön yüzdür. Asıl görsel üretimi, kendi makinende çalışan ve ekran kartını kullanan ComfyUI'de olur. Yazdığın hiçbir şey ve ürettiğin hiçbir görsel bilgisayarından çıkmaz.",
   "guide.first_run_h": "İlk çalıştırma",
   "guide.first_run_b": "Kurulum sekmesini açıp motoru kur. Bir kereye mahsus birkaç gigabayt iner. Sonrasında motor saniyeler içinde açılır ve internetsiz çalışır.",
   "guide.writing_prompts_h": "Prompt yazmak",

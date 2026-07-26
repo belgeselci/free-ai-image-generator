@@ -1,5 +1,5 @@
 @echo off
-rem Render - launcher. Prefers the windowed interpreter so no console appears.
+rem Free AI Image Generator - launcher. Prefers the windowed interpreter so no console appears.
 cd /d "%~dp0"
 
 where pythonw >nul 2>nul

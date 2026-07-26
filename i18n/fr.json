@@ -1,5 +1,4 @@
 {
-  "app.title": "Render",
   "app.tagline": "Génération d'images par IA en local, sur votre propre carte graphique",
   "nav.generate": "Générer",
   "nav.queue": "File",
@@ -81,7 +80,7 @@
   "gallery.refresh": "Actualiser",
   "gallery.open_image_folder": "Ouvrir le dossier des images",
   "setup.title": "Installation",
-  "setup.intro": "Render est un client. Il lui faut un moteur (ComfyUI) et un modèle pour faire le travail réel. Cet onglet installe les deux.",
+  "setup.intro": "{app} est un client. Il lui faut un moteur (ComfyUI) et un modèle pour faire le travail réel. Cet onglet installe les deux.",
   "setup.rescan": "Revérifier",
   "setup.scanning": "Vérification…",
   "setup.hardware": "Votre matériel",
@@ -147,7 +146,7 @@
   "setup.manual_hint": "Si l'installation automatique échoue, exécutez ceci vous-même :",
   "guide.title": "Guide",
   "guide.how_it_works_h": "Comment ça marche",
-  "guide.how_it_works_b": "Render est l'interface. La génération d'images se fait dans ComfyUI, qui tourne sur votre machine et utilise votre carte graphique. Rien de ce que vous écrivez ou générez ne quitte votre ordinateur.",
+  "guide.how_it_works_b": "{app} est l'interface. La génération d'images se fait dans ComfyUI, qui tourne sur votre machine et utilise votre carte graphique. Rien de ce que vous écrivez ou générez ne quitte votre ordinateur.",
   "guide.first_run_h": "Premier démarrage",
   "guide.first_run_b": "Ouvrez l'onglet Installation et installez le moteur. Quelques gigaoctets sont téléchargés une seule fois. Ensuite il démarre en quelques secondes et fonctionne hors ligne.",
   "guide.writing_prompts_h": "Écrire des prompts",

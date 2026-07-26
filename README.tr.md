@@ -1,4 +1,4 @@
-# Render
+# Free AI Image Generator
 
 **Kurulumu gerçekten yapan bir kurulum sihirbazıyla yerel yapay zekâ görsel üretimi.**
 
@@ -30,7 +30,7 @@ kartının CUDA mı ROCm mu XPU mu istediğini, dört CUDA derlemesinden hangisi
 senin GPU nesline uyduğunu, bu ay hangi Python sürümlerinin paketi olduğunu ve
 hangi modeli hesap açmadan indirebileceğini çözmen gerekiyor.
 
-Render bu soruları makinene bakarak cevaplıyor, sonra kurulumu yapıyor.
+Bu program o soruları makinene bakarak cevaplıyor, sonra kurulumu yapıyor.
 Projenin bütün amacı bu. Geri kalan her şey — kuyruk, galeri, temalar — kolay
 olan kısımdı.
 
@@ -51,7 +51,7 @@ olan kısımdı.
 ## Ne değildir
 
 Bir düğüm editörü değil ve olmaya çalışmıyor. ComfyUI zaten öyle ve gayet iyi.
-Render, sadece bir cümle yazıp resim almak istediğin durum için ön yüz.
+Bu program, sadece bir cümle yazıp resim almak istediğin durum için ön yüz.
 ControlNet grafiklerine ve özel örnekleyicilere ihtiyacın varsa doğrudan
 ComfyUI'yi aç — ikisi sorunsuz bir arada durur ve aynı model klasörünü paylaşır.
 

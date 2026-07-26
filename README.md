@@ -1,4 +1,4 @@
-# Render
+# Free AI Image Generator
 
 **Local AI image generation with a setup wizard that actually sets things up.**
 
@@ -31,7 +31,7 @@ four CUDA builds matches your GPU generation, which Python versions have wheels
 this month, and which model you are actually allowed to download without an
 account.
 
-Render answers those questions by looking at your machine, and then does the
+This answers those questions by looking at your machine, and then does the
 install. That is the whole point of the project. Everything else — the queue,
 the gallery, the themes — is the part that was easy.
 
@@ -53,10 +53,9 @@ the gallery, the themes — is the part that was easy.
 ## What it is not
 
 It is not a node editor, and it does not try to be. ComfyUI already is one, and
-it is excellent. Render is the front end for the case where you just want to
-type a sentence and get a picture. If you need ControlNet graphs and custom
-samplers, open ComfyUI directly — the two coexist fine and share the same
-models folder.
+it is excellent. This is the front end for the case where you just want to type
+a sentence and get a picture. If you need ControlNet graphs and custom samplers,
+open ComfyUI directly — the two coexist fine and share the same models folder.
 
 ## Screenshots
 

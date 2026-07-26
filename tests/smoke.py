@@ -87,6 +87,35 @@ def test_translations() -> None:
     i18n.set_language("zz")
     check(i18n.current_language() == "en", "unknown language falls back to English")
 
+    # The product name lives in prose, so it is a global field rather than
+    # something every call site has to remember to pass.
+    i18n.set_language("en")
+    check("{app}" in i18n.t("setup.intro"), "the app name is a placeholder, not baked in")
+    i18n.set_globals(app="TestName")
+    rendered = i18n.t("setup.intro")
+    check(
+        rendered.startswith("TestName") and "{app}" not in rendered,
+        "a registered global reaches a string nobody passed fields to",
+    )
+    check(
+        i18n.t("setup.intro", app="Override").startswith("Override"),
+        "an explicit field still wins over the global",
+    )
+    i18n.set_globals(app="{app}")  # leave the reference intact for later checks
+
+    # Any string using {app} must be reachable without the caller knowing about
+    # it, or a forgotten keyword shows braces to the user.
+    reference_globals = {"app"}
+    for code in sorted(shipped):
+        strings = json.loads((ROOT / "i18n" / f"{code}.json").read_text(encoding="utf-8"))
+        stray = [
+            key
+            for key, value in strings.items()
+            if reference_globals & _placeholders(value)
+            and key not in ("setup.intro", "guide.how_it_works_b")
+        ]
+        check(not stray, f"{code}.json uses {{app}} only where expected {stray[:2]}")
+
 
 def _placeholders(text: str) -> set[str]:
     import re

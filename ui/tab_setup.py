@@ -14,7 +14,7 @@ import webbrowser
 from tkinter import filedialog, ttk
 
 import i18n
-from core import backends, catalog, engine
+from core import APP_NAME, backends, catalog, engine
 from core import installer as installer_mod
 
 from . import widgets
@@ -55,9 +55,9 @@ class SetupTab:
         widgets.heading(header, theme, t("setup.title")).pack(side="left")
         widgets.button(header, theme, t("setup.rescan"), self.rescan).pack(side="right")
 
-        widgets.label(body, theme, t("setup.intro"), muted=True, size=10, wrap=820).pack(
-            anchor="w", pady=(6, 18)
-        )
+        widgets.label(
+            body, theme, t("setup.intro", app=APP_NAME), muted=True, size=10, wrap=820
+        ).pack(anchor="w", pady=(6, 18))
 
         # Hardware --------------------------------------------------------
         widgets.label(body, theme, t("setup.hardware"), weight="bold", size=11).pack(

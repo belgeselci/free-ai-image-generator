@@ -223,7 +223,7 @@ class QueueTab:
         )
         meta.pack(anchor="w")
 
-        def small_button(symbol: str, command, hover_fg: str) -> tk.Button:
+        def small_button(symbol: str, command, hover_fg: str, size: int = 11) -> tk.Button:
             return tk.Button(
                 frame,
                 text=symbol,
@@ -236,15 +236,17 @@ class QueueTab:
                 fg=theme["muted"],
                 activebackground=theme["hover"],
                 activeforeground=hover_fg,
-                font=theme.font(11),
+                font=theme.font(size),
                 padx=10,
             )
 
         remove = small_button(
             "✕", lambda job_id=job.id: self.app.runner.remove(job_id), RED
         )
+        # A size up: the arrow glyph has thinner strokes than the ✕ beside it and
+        # reads as decoration rather than a button at the same size.
         reuse = small_button(
-            "↻", lambda job_id=job.id: self._reuse(job_id), theme["primary"]
+            "↻", lambda job_id=job.id: self._reuse(job_id), theme["primary"], size=14
         )
 
         status = tk.Label(

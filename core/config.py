@@ -23,6 +23,11 @@ DEFAULTS: dict[str, Any] = {
     "last_size": "1024x1024",
     "last_steps": 24,
     "negative": "",
+    # Escape hatch for engine flags this app does not expose. The one most
+    # likely to be wanted is ["--enable-dynamic-vram"], which upstream
+    # recommends for memory trouble on non-NVIDIA cards, where ComfyUI leaves
+    # dynamic VRAM off by default.
+    "extra_engine_args": [],
 }
 
 

@@ -36,13 +36,13 @@
       "vram_gb": 10,
       "default_steps": 24,
       "default_size": [1024, 1024],
-      "notes": "All-in-one checkpoint, no separate text encoder or VAE. The widest LoRA and ControlNet ecosystem of any open model.",
+      "notes": "All-in-one checkpoint, no separate text encoder or VAE. The widest LoRA and ControlNet ecosystem of any open model. This is the 0.9-VAE variant, which is what ComfyUI's own README points at: the VAE baked into the original 1.0 release produces artifacts in fp16.",
       "files": [
         {
-          "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
+          "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0_0.9vae.safetensors",
           "dest": "checkpoints",
-          "name": "sd_xl_base_1.0.safetensors",
-          "size_mb": 6938,
+          "name": "sd_xl_base_1.0_0.9vae.safetensors",
+          "size_mb": 6617,
           "sha256": null
         }
       ]

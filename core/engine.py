@@ -113,9 +113,18 @@ def launch(
 ) -> subprocess.Popen:
     """Start the engine as a detached process and return the handle.
 
-    No VRAM flags are passed. Current ComfyUI manages video memory
-    dynamically, and hard-coding ``--lowvram`` now *disables* that and makes
-    things worse on cards with memory to spare.
+    No VRAM flags are passed by default, matching what upstream's own launcher
+    scripts do. Worth knowing if you are tempted to add one: ComfyUI's dynamic
+    VRAM management is only on by default for NVIDIA outside WSL
+    (``main.py``, ComfyUI 0.28.0), so on AMD, Intel and Apple it is off unless
+    ``--enable-dynamic-vram`` is passed. Upstream's AMD README suggests that
+    flag as a remedy for memory trouble, not as a default — which is why it is
+    reachable through ``extra_engine_args`` in the config rather than being
+    forced on everyone.
+
+    ``--windows-standalone-build`` is deliberately not passed either: its only
+    documented effect is opening the web UI in a browser on startup, which is
+    exactly what this app replaces.
     """
     if not install.runnable:
         raise RuntimeError("no Python interpreter found for this install")
@@ -126,6 +135,9 @@ def launch(
         str(install.main_py),
         "--listen", host,
         "--port", str(port),
+        # ComfyUI opens its own web UI in a browser on startup. This app *is*
+        # the UI, so that tab is pure noise on every engine start.
+        "--disable-auto-launch",
     ]
     args += extra_args or []
 

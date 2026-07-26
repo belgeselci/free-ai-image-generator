@@ -503,11 +503,16 @@ class SetupTab:
         if install is None or not install.runnable:
             app.warn("common.warning", "setup.engine_missing")
             return
+        extra = list(backends.comfy_args(app.backend_id))
+        configured = app.cfg["extra_engine_args"]
+        if isinstance(configured, list):
+            extra += [str(arg) for arg in configured]
+
         try:
             app.engine_process = engine.launch(
                 install,
                 port=int(app.cfg["engine_port"] or 8188),
-                extra_args=backends.comfy_args(app.backend_id),
+                extra_args=extra,
                 env_overrides=backends.comfy_env(app.backend_id),
             )
         except Exception as exc:

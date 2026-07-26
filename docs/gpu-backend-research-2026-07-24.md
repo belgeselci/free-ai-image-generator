@@ -655,6 +655,123 @@ DirectML'in elenmesi · ComfyUI API'sinin sağlam olması · Python 3.12/3.13 ta
 
 ---
 
+---
+
+# EK 2: Gerçek kurulumla doğrulananlar (26 Temmuz 2026)
+
+> Yukarıdaki iki bölüm web kaynaklarına dayanıyor. Bu bölüm, **AMD Windows portable
+> arşivi bu makineye gerçekten kurulup kaynak kodu okunarak** elde edildi.
+> Çelişki halinde bu bölüm üsttekileri geçersiz kılar.
+
+## D1. RX 7800 XT'de ROCm çalışıyor — SKU belirsizliği pratikte engel değil
+
+EK 2a'daki çelişki (AMD'nin üç dokümanı gfx1101'in Windows desteği konusunda uyuşmuyordu)
+pratikte şöyle çözüldü. `ComfyUI_windows_portable_amd.7z` kurulumundan sonra:
+
+```
+python : 3.12.10 64bit          (araştırmanın tahmini birebir doğru)
+torch  : 2.9.1+rocm7.2.1
+torch.cuda.is_available() : True
+device 0 : AMD  Radeon RX 7800 XT
+hip    : 7.2.53211-158bd99533
+```
+
+**Kart çalışıyor.** AMD'nin doğrulanmış SKU listesinde adı geçmiyor olması bir engel
+oluşturmuyor. Yine de arayüzde "resmen destekli" gibi kesin bir dil kullanılmamalı —
+çalışması ile AMD'nin desteklemeyi taahhüt etmesi ayrı şeyler.
+
+Küçük bir yan gözlem: torch içe aktarılırken `[WARNING] offload-arch failed with return
+code 1` uyarısı basıyor. Zararsız görünüyor, GPU yine de bulunuyor.
+
+## D2. Portable arşiv ROCm 7.2.1 taşıyor, 7.14 değil
+
+Arşivdeki torch `2.9.1+rocm7.2.1` — yani portable, AMD'nin **üretim** wheel'lerini
+(`repo.radeon.com`, ROCm 7.2.1) kullanıyor; `backends.json`'daki pip reçetesinin
+işaret ettiği kararlı `repo.amd.com` 7.14 kanalını değil.
+
+Bu bir çelişki değil: portable yolunda pip reçetesi hiç kullanılmıyor. İki yol ayrı:
+- **Windows / portable** → arşivin içindeki hazır ROCm 7.2.1
+- **Linux, macOS ve portable'ı olmayan durumlar** → `backends.json` pip reçetesi
+
+## D3. ⚠️ DÜZELTME: Dinamik VRAM varsayılan DEĞİL — sadece NVIDIA'da
+
+Birinci rapor "v0.28.0 itibarıyla dinamik VRAM varsayılan" diyordu ve buradan
+"`--lowvram` geçmek artık zarar verir" sonucunu çıkarmıştım. Kurulu 0.28.0 kaynağı
+bunu düzeltiyor. `main.py:243`:
+
+```python
+if args.enable_dynamic_vram or (enables_dynamic_vram() and
+        comfy.model_management.is_nvidia() and not comfy.model_management.is_wsl()):
+```
+
+`cli_args.py:284`'teki `enables_dynamic_vram()` gerçekten de varsayılan olarak `True`
+dönüyor — **ama yukarıdaki koşul onu `is_nvidia() and not is_wsl()` ile birleştiriyor.**
+Sonuç:
+
+| Platform | Dinamik VRAM |
+|---|---|
+| NVIDIA, WSL dışı | **açık** (varsayılan) |
+| NVIDIA, WSL içinde | kapalı |
+| AMD / Intel / Apple / CPU | **kapalı** — açmak için `--enable-dynamic-vram` şart |
+
+Bayrağın kendi yardım metni de bunu doğruluyor: *"Enable dynamic VRAM on systems where
+it's not enabled by default."* AMD portable'ının neden ayrı bir
+`run_amd_gpu_enable_dynamic_vram.bat` gönderdiği de böylece anlaşılıyor; arşivin
+README'si onu "bellek sorunu yaşarsan dene" diye sunuyor, varsayılan olarak değil.
+
+**Karara etkisi:** VRAM bayrağı geçmeme kararı değişmiyor (upstream'in kendi AMD betiği de
+geçmiyor), ama gerekçe farklı. AMD'de `--lowvram` bir şeyi *devre dışı bırakmaz* — aksine
+metin kodlayıcıları CPU'ya taşır. Bellek sıkıntısı olan kullanıcı için doğru bayrak
+`--enable-dynamic-vram`; uygulamada `config.json` içindeki `extra_engine_args`
+üzerinden erişilebilir bırakıldı.
+
+## D4. `--windows-standalone-build` ne yapıyor
+
+Upstream'in `run_amd_gpu.bat` dosyası bu bayrağı geçiyor. Yardım metni:
+*"Enable convenient things that most people using the standalone windows build will
+probably enjoy (like auto opening the page on startup)."* `cli_args.py:260`:
+
+```python
+if args.windows_standalone_build:
+    args.auto_launch = True
+```
+
+Yani tek belgelenmiş etkisi **açılışta tarayıcıda web arayüzünü açmak**. Bizim
+uygulamamız o arayüzün yerine geçtiği için bu bayrak geçilmiyor; ayrıca
+`--disable-auto-launch` açıkça geçiliyor (aynı dosyada `auto_launch = False` yapıyor).
+
+## D5. bsdtar bahsi tuttu — 7-Zip gerekmedi
+
+Tasarımın en riskli varsayımı buydu: `.7z` arşivini harici araç olmadan açmak.
+Bu makinede 7-Zip kurulu değil, `py7zr` yok; System32'deki **bsdtar 3.8.4 / libarchive**
+1,6 GB'lık arşivi sorunsuz açtı. İndirme + açma toplam **7,3 dakika**.
+
+Kurulum sonrası `core.engine.inspect()` düzeni doğru tanıdı:
+```
+install : engine\ComfyUI_windows_portable\ComfyUI
+kind    : portable
+python  : engine\ComfyUI_windows_portable\python_embeded\python.exe
+runnable: True
+```
+
+## D6. Arşivin içeriği (referans)
+
+```
+ComfyUI_windows_portable/
+├── ComfyUI/                              (0.28.0)
+├── python_embeded/                       (3.12.10 + torch 2.9.1+rocm7.2.1)
+├── update/
+├── run_amd_gpu.bat                        -> --windows-standalone-build
+├── run_amd_gpu_enable_dynamic_vram.bat    -> + --enable-dynamic-vram
+└── README_VERY_IMPORTANT.txt
+```
+
+README'nin önerdiği model: `sd_xl_base_1.0_0.9vae.safetensors`. Bizim `models.json`
+`sd_xl_base_1.0.safetensors` kullanıyor — ikisi de aynı depoda ve ungated; 0.9vae
+varyantı düzeltilmiş VAE taşıyor. Değiştirmeye değer mi, üretim testinden sonra bakılacak.
+
+---
+
 ## Açıkça doğrulanamayanlar
 
 1. **AMD Windows performans rakamları** — RX 7800 XT için birincil kaynaklı ölçüm bulunamadı

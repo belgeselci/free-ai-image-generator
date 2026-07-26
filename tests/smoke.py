@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Dependency-free checks for the parts that are easy to break.
+
+Run with::
+
+    python -m tests.smoke
+
+Plain asserts and no test framework on purpose — the app has no third-party
+dependencies and neither should its tests. Exits non-zero on the first failure.
+"""
+from __future__ import annotations
+
+import io
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+# Windows consoles default to a legacy code page that cannot print Cyrillic.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+else:  # pragma: no cover
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
+import i18n  # noqa: E402
+from core import backends, catalog, gpu, jobs, workflow  # noqa: E402
+from core.installer import fmt_bytes  # noqa: E402
+
+_checks = 0
+_failures: list[str] = []
+
+
+def check(condition: bool, description: str) -> None:
+    global _checks
+    _checks += 1
+    if condition:
+        print(f"  ok   {description}")
+    else:
+        print(f"  FAIL {description}")
+        _failures.append(description)
+
+
+def section(title: str) -> None:
+    print(f"\n{title}")
+
+
+def test_translations() -> None:
+    section("translations")
+    reference = json.loads((ROOT / "i18n" / "en.json").read_text(encoding="utf-8"))
+    declared = set(i18n.LANGUAGES)
+    shipped = set(i18n.available_languages())
+    check(declared == shipped, f"every declared language has a file ({len(shipped)})")
+
+    for code in sorted(shipped):
+        strings = json.loads((ROOT / "i18n" / f"{code}.json").read_text(encoding="utf-8"))
+        check(
+            set(strings) == set(reference),
+            f"{code}.json has exactly the English key set",
+        )
+        check(
+            all(isinstance(value, str) for value in strings.values()),
+            f"{code}.json values are all strings",
+        )
+        # A placeholder dropped in translation silently breaks the message.
+        mismatched = [
+            key
+            for key, value in strings.items()
+            if _placeholders(value) != _placeholders(reference[key])
+        ]
+        check(not mismatched, f"{code}.json keeps every placeholder {mismatched[:3]}")
+
+    i18n.set_language("tr")
+    check(i18n.t("nav.generate") == "Üret", "Turkish lookup resolves")
+    check(i18n.t("no.such.key") == "no.such.key", "missing key returns the key")
+    check(
+        "{" not in i18n.t("setup.progress_torch", backend="ROCm"),
+        "placeholders get substituted",
+    )
+    check(
+        i18n.t("setup.progress_torch") == i18n.t("setup.progress_torch"),
+        "a missing placeholder does not raise",
+    )
+    i18n.set_language("zz")
+    check(i18n.current_language() == "en", "unknown language falls back to English")
+
+
+def _placeholders(text: str) -> set[str]:
+    import re
+
+    return set(re.findall(r"\{(\w+)\}", text))
+
+
+def test_backends() -> None:
+    section("backends")
+    check(bool(backends.all_backends()), "backends.json parsed")
+    check(backends.exists("cpu"), "cpu backend is always present")
+
+    for backend_id, backend in backends.all_backends().items():
+        check(
+            bool(backend.get("pip")),
+            f"{backend_id} declares at least one platform recipe",
+        )
+        check(
+            bool(backend.get("notes_key")),
+            f"{backend_id} has a notes key",
+        )
+        # Notes must be translatable, or the UI shows a raw key to the user.
+        i18n.set_language("en")
+        key = backend["notes_key"]
+        check(i18n.t(key) != key, f"{backend_id} notes key exists in en.json")
+
+    check(
+        backends.select({"vendor": "Unknown"}) == "cpu",
+        "unknown hardware falls back to the CPU backend",
+    )
+    amd = {"vendor": "AMD", "gfx": "gfx1101"}
+    picked = backends.select(amd)
+    args = backends.pip_args(picked, amd)
+    check(
+        not any("{gfx}" in arg for arg in args),
+        "the gfx placeholder is substituted, not left literal",
+    )
+    if backends.os_key() == "windows":
+        check(picked == "amd-rocm-windows", "RDNA3 on Windows picks ROCm")
+        check(
+            backends.select({"vendor": "AMD", "gfx": None}) == "cpu",
+            "AMD with no known architecture falls back rather than guessing",
+        )
+
+    state, required = backends.python_verdict("cpu", (3, 9, 0))
+    check(state == "too_old" and required, "3.9 is rejected")
+    check(backends.python_verdict("cpu", (3, 13, 0))[0] == "ok", "3.13 is accepted")
+    check(
+        backends.python_verdict("cpu", (3, 14, 1))[0] == "blocked",
+        "3.14.1 is blocked (torchvision excludes it)",
+    )
+    check(
+        backends.python_verdict("cpu", (3, 99, 0))[0] == "too_new",
+        "a future version is reported as too new",
+    )
+
+
+def test_catalog() -> None:
+    section("model catalog")
+    models = catalog.installable()
+    check(bool(models), "at least one installable model")
+    supported = set(workflow.supported())
+    for model in models:
+        check(
+            model.get("graph") in supported,
+            f"{model['id']} points at a graph builder that exists",
+        )
+        check(not model.get("gated"), f"{model['id']} is not a gated repository")
+        check(bool(model.get("license")), f"{model['id']} names its license")
+        check(bool(model.get("files")), f"{model['id']} lists files")
+        for entry in model["files"]:
+            check(
+                str(entry.get("url", "")).startswith("https://"),
+                f"{model['id']} downloads over https",
+            )
+    check(catalog.default() is not None, "a default model is resolvable")
+    for candidate in catalog.candidates():
+        check(
+            bool(candidate.get("blocked_on")),
+            f"candidate {candidate['id']} explains what is missing",
+        )
+
+
+def test_workflow() -> None:
+    section("workflow")
+    graph = workflow.build(
+        "checkpoint",
+        prompt="a fox",
+        negative="",
+        width=1024,
+        height=896,
+        steps=20,
+        seed=42,
+        model="model.safetensors",
+    )
+    check(len(graph) == 7, "checkpoint graph has the expected node count")
+    types = {node["class_type"] for node in graph.values()}
+    check("KSampler" in types and "SaveImage" in types, "sampler and save nodes present")
+    check(
+        graph["5"]["inputs"] == {"width": 1024, "height": 896, "batch_size": 1},
+        "latent size is wired through",
+    )
+    check(graph["3"]["inputs"]["seed"] == 42, "seed is wired through")
+    check(
+        bool(graph["7"]["inputs"]["text"]),
+        "an empty negative prompt falls back to the default",
+    )
+    try:
+        workflow.build("no-such-architecture", prompt="x")
+        check(False, "unknown architecture raises")
+    except KeyError:
+        check(True, "unknown architecture raises")
+
+
+def test_filename_hardening() -> None:
+    section("filename hardening")
+    cases = {
+        "../../etc/passwd": "passwd",
+        "..": "image.png",
+        "": "image.png",
+        "render_00001_.png": "render_00001_.png",
+        "a/b/c.png": "c.png",
+        "sub\\dir\\x.png": "x.png",
+    }
+    for raw, expected in cases.items():
+        got = jobs.safe_filename(raw)
+        check(got == expected, f"{raw!r} -> {got!r}")
+    tricky = jobs.safe_filename("C:\\Windows\\System32\\evil.dll")
+    check("\\" not in tricky and "/" not in tricky, "no separators survive")
+
+
+def test_gpu_detection() -> None:
+    section("gpu detection")
+    detected = gpu.detect()
+    for field in ("name", "vendor", "gfx", "arch", "legacy", "all_names"):
+        check(field in detected, f"detect() reports {field}")
+    print(f"       this machine: {detected['vendor']} / {detected['name'] or '—'}"
+          f" / {detected['gfx'] or '—'}")
+
+    # Name -> architecture mapping, independent of the local machine.
+    for name, expected in (
+        ("AMD Radeon RX 7800 XT", "gfx1101"),
+        ("AMD Radeon RX 7900 XTX", "gfx1100"),
+        ("AMD Radeon PRO W7700", "gfx1101"),
+        ("AMD Radeon RX 9070 XT", "gfx1201"),
+        ("AMD Radeon RX 6800 XT", None),
+    ):
+        check(gpu._amd_gfx(name) == expected, f"{name} -> {expected}")
+    check(gpu._nvidia_is_legacy("NVIDIA GeForce GTX 1080 Ti"), "GTX 1080 Ti is legacy")
+    check(not gpu._nvidia_is_legacy("NVIDIA GeForce RTX 4070"), "RTX 4070 is not legacy")
+
+
+def test_formatting() -> None:
+    section("helpers")
+    check(fmt_bytes(512) == "512 B", "bytes")
+    check(fmt_bytes(1536) == "2 KB", "kilobytes")
+    check(fmt_bytes(6.94 * 1024**3).endswith("GB"), "gigabytes")
+
+
+def main() -> int:
+    for test in (
+        test_translations,
+        test_backends,
+        test_catalog,
+        test_workflow,
+        test_filename_hardening,
+        test_gpu_detection,
+        test_formatting,
+    ):
+        test()
+
+    print(f"\n{_checks} checks, {len(_failures)} failed")
+    for failure in _failures:
+        print(f"  - {failure}")
+    return 1 if _failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

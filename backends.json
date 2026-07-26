@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "updated": "2026-07-24",
+  "research": "docs/gpu-backend-research-2026-07-24.md",
+  "_comment": [
+    "GPU backend -> install recipe. Edited as data, on purpose: when a CUDA",
+    "version rolls over or a vendor moves an index URL, this file changes and",
+    "no Python does. Pull requests that only touch this file are welcome.",
+    "",
+    "Fields per backend:",
+    "  label       human name, not translated (it is a product name)",
+    "  notes_key   i18n key for the caveat shown under the name",
+    "  docs        official install page, opened by the 'docs' button",
+    "  python      version gate. blocked = exact versions known to break.",
+    "  pip         per-OS argument list appended to 'pip install'.",
+    "              '{gfx}' is replaced with the detected AMD architecture.",
+    "  comfy_args  extra flags when launching ComfyUI",
+    "  portable    Windows: prebuilt ComfyUI archive that already contains",
+    "              Python and this backend, so no venv or pip run is needed."
+  ],
+
+  "portable_base_url": "https://github.com/Comfy-Org/ComfyUI/releases/latest/download/",
+  "comfyui_repo": "https://github.com/Comfy-Org/ComfyUI.git",
+
+  "backends": {
+    "nvidia-cuda": {
+      "label": "NVIDIA CUDA 13.0",
+      "notes_key": "backend.nvidia_cuda.notes",
+      "docs": "https://pytorch.org/get-started/locally/",
+      "python": { "min": [3, 10], "max": [3, 14], "blocked": ["3.14.1"] },
+      "pip": {
+        "windows": ["--index-url", "https://download.pytorch.org/whl/cu130", "torch", "torchvision", "torchaudio"],
+        "linux": ["--index-url", "https://download.pytorch.org/whl/cu130", "torch", "torchvision", "torchaudio"]
+      },
+      "comfy_args": [],
+      "portable": { "windows": "ComfyUI_windows_portable_nvidia.7z" }
+    },
+
+    "nvidia-cuda-legacy": {
+      "label": "NVIDIA CUDA 12.6 (GTX 900 / 10 series, Titan V)",
+      "notes_key": "backend.nvidia_cuda_legacy.notes",
+      "docs": "https://pytorch.org/get-started/locally/",
+      "python": { "min": [3, 10], "max": [3, 14], "blocked": ["3.14.1"] },
+      "pip": {
+        "windows": ["--index-url", "https://download.pytorch.org/whl/cu126", "torch", "torchvision", "torchaudio"],
+        "linux": ["--index-url", "https://download.pytorch.org/whl/cu126", "torch", "torchvision", "torchaudio"]
+      },
+      "comfy_args": [],
+      "portable": { "windows": "ComfyUI_windows_portable_nvidia_cu126.7z" }
+    },
+
+    "amd-rocm-windows": {
+      "label": "AMD ROCm 7.14 (Windows)",
+      "notes_key": "backend.amd_rocm_windows.notes",
+      "docs": "https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/windows/install-pytorch.html",
+      "python": { "min": [3, 10], "max": [3, 14], "blocked": ["3.14.1"] },
+      "pip": {
+        "windows": [
+          "--index-url", "https://repo.amd.com/rocm/whl-multi-arch/",
+          "torch[device-{gfx}]==2.12.0+rocm7.14.0",
+          "torchvision[device-{gfx}]==0.27.0+rocm7.14.0",
+          "torchaudio==2.11.0+rocm7.14.0"
+        ]
+      },
+      "comfy_args": [],
+      "portable": { "windows": "ComfyUI_windows_portable_amd.7z" }
+    },
+
+    "amd-rocm-linux": {
+      "label": "AMD ROCm 7.2 (Linux)",
+      "notes_key": "backend.amd_rocm_linux.notes",
+      "docs": "https://rocm.docs.amd.com/projects/install-on-linux/en/latest/",
+      "python": { "min": [3, 10], "max": [3, 15], "blocked": ["3.14.1"] },
+      "pip": {
+        "linux": ["--index-url", "https://download.pytorch.org/whl/rocm7.2", "torch", "torchvision", "torchaudio"]
+      },
+      "comfy_args": []
+    },
+
+    "intel-xpu": {
+      "label": "Intel XPU",
+      "notes_key": "backend.intel_xpu.notes",
+      "docs": "https://docs.pytorch.org/docs/main/notes/get_start_xpu.html",
+      "python": { "min": [3, 10], "max": [3, 14], "blocked": ["3.14.1"] },
+      "pip": {
+        "windows": ["--index-url", "https://download.pytorch.org/whl/xpu", "torch", "torchvision", "torchaudio"],
+        "linux": ["--index-url", "https://download.pytorch.org/whl/xpu", "torch", "torchvision", "torchaudio"]
+      },
+      "comfy_args": [],
+      "portable": { "windows": "ComfyUI_windows_portable_intel.7z" }
+    },
+
+    "apple-mps": {
+      "label": "Apple Metal (MPS)",
+      "notes_key": "backend.apple_mps.notes",
+      "docs": "https://developer.apple.com/metal/pytorch/",
+      "python": { "min": [3, 10], "max": [3, 14], "blocked": ["3.14.1"] },
+      "pip": {
+        "darwin": ["torch", "torchvision", "torchaudio"]
+      },
+      "comfy_args": ["--force-fp16", "--use-split-cross-attention"],
+      "env": { "PYTORCH_ENABLE_MPS_FALLBACK": "1" }
+    },
+
+    "cpu": {
+      "label": "CPU only",
+      "notes_key": "backend.cpu.notes",
+      "docs": "https://pytorch.org/get-started/locally/",
+      "python": { "min": [3, 10], "max": [3, 14], "blocked": ["3.14.1"] },
+      "pip": {
+        "windows": ["--index-url", "https://download.pytorch.org/whl/cpu", "torch", "torchvision", "torchaudio"],
+        "linux": ["--index-url", "https://download.pytorch.org/whl/cpu", "torch", "torchvision", "torchaudio"],
+        "darwin": ["--index-url", "https://download.pytorch.org/whl/cpu", "torch", "torchvision", "torchaudio"]
+      },
+      "comfy_args": ["--cpu"]
+    }
+  },
+
+  "_retired": {
+    "_comment": "Kept as a record so nobody re-adds them. See the research doc.",
+    "torch-directml": "Abandoned upstream (last release 2024-09), pinned to torch 2.4.1, which no longer resolves against current ComfyUI dependencies. ComfyUI's own source warns against it.",
+    "intel-ipex": "intel-extension-for-pytorch was archived 2026-03-30. torch.xpu is mainline now.",
+    "cuda-cu121": "Index no longer carries current torch. Use cu130, or cu126 for pre-Turing cards.",
+    "cuda-cu128": "Frozen after torch 2.11. Not offered."
+  }
+}

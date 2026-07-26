@@ -1,0 +1,205 @@
+# Render
+
+**Kurulumu gerçekten yapan bir kurulum sihirbazıyla yerel yapay zekâ görsel üretimi.**
+
+Kendi ekran kartında görsel üreten küçük bir masaüstü uygulaması. Makinende
+çalışan [ComfyUI](https://github.com/Comfy-Org/ComfyUI) ile konuşur — ve elinde
+ComfyUI, PyTorch ya da model yoksa ekran kartını tanıyıp doğru olanları senin
+için kurar.
+
+Hesap yok, kredi yok, görsel başına ücret yok, yükleme yok. Altı dil.
+
+[English README](README.md)
+
+<p align="center">
+  <img src="docs/showcase/dragon-knight.jpg" width="45%" alt="Ejderhayla karşı karşıya bir şövalye">
+  <img src="docs/showcase/jungle-temple.jpg" width="45%" alt="Ormanda yıkık bir tapınak"><br>
+  <img src="docs/showcase/neon-street.jpg" width="45%" alt="Gece neon ışıklı bir sokak">
+  <img src="docs/showcase/mars-walk.jpg" width="45%" alt="Kızıl bir gezegende astronot">
+</p>
+
+---
+
+## Bu proje neden var
+
+Stable Diffusion'ı yerelde çalıştırmak ücretsiz. Çalışacak hale getirmek değil:
+kartının CUDA mı ROCm mu XPU mu istediğini, dört CUDA derlemesinden hangisinin
+senin GPU nesline uyduğunu, bu ay hangi Python sürümlerinin paketi olduğunu ve
+hangi modeli hesap açmadan indirebileceğini çözmen gerekiyor.
+
+Render bu soruları makinene bakarak cevaplıyor, sonra kurulumu yapıyor.
+Projenin bütün amacı bu. Geri kalan her şey — kuyruk, galeri, temalar — kolay
+olan kısımdı.
+
+## Ne yapar
+
+- **Ekran kartını tanır** (Windows, Linux, macOS) ve uygun arka ucu seçer
+- **Motoru senin için kurar** — Windows'ta kartına uygun resmî hazır ComfyUI
+  arşivini indirir (içinde Python ve PyTorch zaten var); Linux ve macOS'ta
+  ComfyUI'yi klonlayıp sanal ortam kurar
+- **Model indirir** ve gigabaytlara girişmeden **önce** lisansını gösterir
+- **Promptları kuyruğa dizer** — elli satır yapıştır, başlat, işine bak
+- **Görselleri eşler** — aynı sahnenin geniş ve yakın çekimi, ortak tohumla
+- **Her şeyi tek klasörde ve tek galeride** toplar
+- **İngilizce, Türkçe, İspanyolca, Almanca, Fransızca ve Rusça konuşur**; ilk
+  açılışta sistem dilinden anlar
+- **Yalnızca standart kütüphaneyle çalışır.** İlk açılış için `pip install` yok
+
+## Ne değildir
+
+Bir düğüm editörü değil ve olmaya çalışmıyor. ComfyUI zaten öyle ve gayet iyi.
+Render, sadece bir cümle yazıp resim almak istediğin durum için ön yüz.
+ControlNet grafiklerine ve özel örnekleyicilere ihtiyacın varsa doğrudan
+ComfyUI'yi aç — ikisi sorunsuz bir arada durur ve aynı model klasörünü paylaşır.
+
+## Ekran görüntüleri
+
+| Kurulum — kartı tanır, eksiği kurar | Üret |
+|---|---|
+| ![Kurulum sekmesi](docs/screenshots/setup-tab.png) | ![Üret sekmesi](docs/screenshots/generate-tab.png) |
+
+![Galeri](docs/screenshots/gallery-tab.png)
+
+## Gereksinimler
+
+- **Python 3.10 – 3.14** (3.13 önerilir; tam olarak 3.14.1 reddedilir, aşağıya bak)
+- **Tkinter** — Windows ve macOS'ta Python ile birlikte gelir. Linux'ta:
+  `sudo apt install python3-tk` veya dağıtımının karşılığı
+- Motor ve bir model için **yaklaşık 12 GB boş disk alanı**
+- Ekran kartı şart değil. Yoksa işlemciye düşer ve görsel başına saniyeler
+  değil dakikalar sürer
+
+## Hızlı başlangıç
+
+```bash
+git clone https://github.com/canak/render.git
+cd render
+python app.py
+```
+
+Windows'ta `start.bat` dosyasına çift tıklayabilirsin; Linux ve macOS'ta
+`./start.sh`.
+
+Sonra **Kurulum** sekmesini açıp **Motoru kur**'a bas. Sağ üstteki durum ışığı
+yeşile döndüğünde **Üret**'e geç, prompt yaz, kuyruğa ekle.
+
+## Ekran kartı desteği
+
+| Kartın | Arka uç | Motor nasıl kurulur |
+|---|---|---|
+| NVIDIA, RTX 20 serisi ve sonrası | CUDA 13.0 | Hazır arşiv (Windows) veya venv |
+| NVIDIA GTX 900 / 10 serisi, Titan V | CUDA 12.6 | Hazır arşiv (Windows) veya venv |
+| AMD RDNA 3 / 3.5 / 4 (RX 7000, 8000S, 9000) | ROCm 7.14 | Hazır arşiv (Windows) veya venv |
+| AMD, Windows'ta RDNA 3'ten eski | İşlemci | Windows için ROCm bunları kapsamıyor |
+| AMD, Linux | ROCm 7.2 | venv |
+| Intel Arc, yeni entegre Arc | XPU | Hazır arşiv (Windows) veya venv |
+| Apple Silicon, macOS 14+ | Metal (MPS) | venv |
+| Diğer her şey | İşlemci | venv |
+
+Açıkça söylenmesi gereken iki nokta:
+
+- **AMD'de Windows desteği resmî olarak "mimari destekli" seviyesinde.** AMD'nin
+  kendi belgeleri hangi kart modellerinin doğrulandığı konusunda birbiriyle
+  çelişiyor: ROCm uyumluluk matrisi, HIP SDK gereksinimler sayfasından ve
+  AMD'nin kendi derleme projesinin "yayına hazır" işaretinden daha az kart
+  listeliyor. Paketler var ve çalışıyor, ama AMD'nin doğrulanmış listesinde
+  olmayan bir RDNA 3 kartındaysan desteklenen yolun biraz dışındasın.
+- **`torch-directml` sunulmuyor.** Eylül 2024'ten beri güncellenmedi,
+  `torch==2.4.1`'e sabitli ve bu artık güncel ComfyUI bağımlılıklarıyla
+  çözülmüyor; ComfyUI'nin kendi kaynak kodu da kullanmamanı söyleyen bir uyarı
+  basıyor.
+
+Kurulum komutları kodda değil [`backends.json`](backends.json) içinde. Bir
+üretici index adresini değiştirdiğinde değişmesi gereken tek şey o dosya.
+
+## Modeller
+
+Sihirbaz yalnızca hem hesapsız indirebildiği **hem de** üretim yapabildiği
+modelleri sunar. Şu an bu, Stable Diffusion XL 1.0.
+
+Üç model daha araştırıldı, indirilebilirliği doğrulandı ve iş akışı grafiği
+bekliyor — FLUX.2 klein 4B (Apache-2.0), HiDream-O1 (MIT) ve Z-Image Turbo
+(Apache-2.0). [`models.json`](models.json) içinde `candidates` altında, her biri
+için tam olarak neyin eksik olduğu yazılı. Birini eklemek kendi içinde bütün bir
+katkı olur; [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak.
+
+Model lisansları modelin kendisine aittir. Uygulama her indirme düğmesinin
+yanında lisansı ve ticari kullanıma açık olup olmadığını gösterir, ama lisansı
+kendin oku — izin veriyor görünen bazı modeller ciro sınırı koyuyor ya da
+içerik sınıflandırıcı çalıştırmanı zorunlu kılıyor.
+
+## Python sürümleri
+
+`torchvision` tam olarak Python **3.14.1**'i dışlıyor; bu yüzden uygulama pip'in
+kurulumun yarısında patlamasını beklemek yerine o sürümü gerekçesiyle reddeder.
+Onun dışında 3.10 – 3.14 arası; ComfyUI çoğu arka uç için 3.13, AMD için 3.12
+kullanıyor.
+
+## Gizlilik
+
+Promptlar ve görseller makinenden çıkmaz. Uygulamanın yaptığı tek ağ trafiği,
+istediğin motoru ve modelleri indirmek ve yerel motorun çalışıp çalışmadığını
+kontrol etmek. Telemetri yok, güncelleme kontrolü yok, hesap yok.
+
+## Nasıl çalışır
+
+```
+app.py           giriş noktası
+core/            burada Tkinter yok — tek başına import edilip test edilebilir
+  gpu.py         donanım tespiti: Windows / Linux / macOS
+  backends.py    donanım  ->  kurulum reçetesi, backends.json'dan
+  installer.py   sihirbaz: indirme, arşiv açma, venv, pip, model
+  engine.py      ComfyUI kurulumunu bulma / başlatma / durdurma
+  comfy.py       yerel motor için HTTP istemcisi
+  workflow.py    ComfyUI grafikleri, model mimarisi başına bir üretici
+  jobs.py        üretim kuyruğu
+  catalog.py     models.json, bu sürümün çalıştırabildiklerine göre filtreli
+ui/              yalnızca Tkinter — core'u kullanır, tersi asla olmaz
+i18n/            dil başına tek düz JSON dosyası
+backends.json    GPU arka uç kurulum reçeteleri
+models.json      lisans bilgisiyle model kataloğu
+tests/           bağımlılıksız kontroller: python -m tests.smoke
+```
+
+Çalışan iş parçacıkları hiçbir widget'a dokunmaz. Olayları bir kuyruğa
+bırakırlar, onu da bir Tk zamanlayıcısı boşaltır; böylece her widget çağrısı ana
+iş parçacığında olur.
+
+## Testler
+
+```bash
+python -m tests.smoke      # çeviriler, arka uçlar, katalog, grafikler, sertleştirme
+python -m tests.ui_smoke   # her sekmeyi her dilde ve temada kurar
+```
+
+Test çatısına gerek yok — uygulamanın üçüncü parti bağımlılığı yok, testlerinin
+de yok.
+
+## Sorun giderme
+
+**Durum ışığı kırmızı.** Motor çalışmıyor. Kurulum sekmesi → Motoru başlat.
+
+**Motor açılmıyor.** Kurulum sekmesindeki kopyala düğmesi elle çalıştıracağın
+tam komutu verir. Terminalde çalıştır ve hatayı oku.
+
+**Görseller gürültü gibi çıkıyor.** Neredeyse her zaman prompt, ayar değil. Önce
+konuyu, sonra mekânı, sonra tarz ve ışığı yaz.
+
+**İlk görsel çok yavaş.** Model belleğe yükleniyor. Aynı oturumdaki sonraki
+görseller çok daha hızlı.
+
+**Kurulum yarıda kaldı.** Yarım yazılmış bir şey kalmaz; indirmeler kaldığı
+yerden devam eder. Kur'a tekrar bas.
+
+## Katkı
+
+Çeviriler, GPU arka uçları ve model mimarileri, alakasız koda dokunmadan
+eklenebilecek şekilde tasarlandı. [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına
+bak.
+
+## Lisans
+
+Bu depodaki kod için [MIT](LICENSE).
+
+Kapsam dışında: ComfyUI (GPL-3.0), PyTorch ve üretici GPU çalışma zamanları, bir
+de indirdiğin model ağırlıkları. Her birinin kendi lisansı var.

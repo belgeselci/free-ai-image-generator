@@ -82,25 +82,43 @@ dropped and why. Read it before re-adding one.
 
 ## Adding a model architecture
 
-This is the highest-value contribution right now. Three models are researched,
-license-checked and verified downloadable without an account, but cannot be
-offered because there is no workflow builder for their graph shape. They are in
-[`models.json`](models.json) under `candidates`, each with a `blocked_on` field
-saying exactly what is missing.
+Three architectures ship: `checkpoint`, `flux2` and `z-image`. One candidate is
+left in [`models.json`](models.json) — HiDream-O1 — with a `blocked_on` field
+explaining what makes it harder than the others.
+
+Read [docs/model-architectures.md](docs/model-architectures.md) first. It has the
+graphs that already work, and, more usefully, the method: ComfyUI ships an
+official template for every architecture it supports, so a correct graph can be
+read out of the engine's own files instead of guessed at.
 
 1. Write a builder in `core/workflow.py`:
 
    ```python
-   def _flux2(*, prompt, negative, width, height, steps, seed, model, **_):
+   def _my_arch(*, prompt, negative, width, height, steps, seed, files, **_):
        return { ... ComfyUI graph as a dict ... }
 
-   BUILDERS = {"checkpoint": _checkpoint, "flux2": _flux2}
+   BUILDERS = {"checkpoint": _checkpoint, "flux2": _flux2, "my-arch": _my_arch}
+   REQUIRED_ROLES = {..., "my-arch": ("unet", "clip", "vae")}
+   USES_NEGATIVE = {..., "my-arch": False}
    ```
 
    Every builder takes the same keyword arguments and returns a graph in
-   ComfyUI's API format — node id to `{"class_type", "inputs"}`. The easiest way
-   to get one right is to build the workflow in ComfyUI's own UI, export it with
-   *Save (API format)*, and translate that.
+   ComfyUI's API format — node id to `{"class_type", "inputs"}`. `files` maps a
+   role (`checkpoint`, `unet`, `clip`, `vae`) to a filename; declare which roles
+   you need in `REQUIRED_ROLES` so a bad catalogue entry fails immediately
+   instead of sending the engine a graph with an empty filename in it. Say in
+   `USES_NEGATIVE` whether the architecture does anything with a negative
+   prompt — several do not, and the UI disables the field rather than discarding
+   what the user typed.
+
+   Confirm every input name against a running engine before trusting a template:
+
+   ```bash
+   curl -s http://127.0.0.1:8188/api/object_info/YourLoaderNode
+   ```
+
+   That also tells you which enum values a combo input accepts, which is worth
+   checking before a large download rather than after.
 
 2. Move the entry from `candidates` to `models` in `models.json`, set
    `"graph": "flux2"`, and drop `blocked_on`.
@@ -112,6 +130,13 @@ saying exactly what is missing.
 4. **Test a real generation** before opening the PR, and say in the description
    which GPU and backend you tested on. An untested graph is worse than a
    missing one — it fails after the user has downloaded several gigabytes.
+
+   "The model loaded and the sampler started" is not enough. An int8 Z-Image
+   variant got that far and then took the whole engine down with a native access
+   violation inside `torch._int_mm` on ROCm — at step 0 of 8. Quantised weights
+   in particular need a completed image, not a hopeful start. Note also that the
+   engine's startup banner lists quantisation formats among its *native ops* that
+   nevertheless crash when called, so that banner is not evidence either.
 
 ## Adding a model
 

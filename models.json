@@ -26,7 +26,7 @@
   "models": [
     {
       "id": "sdxl-base-1.0",
-      "label": "Stable Diffusion XL 1.0 (base)",
+      "label": "Stable Diffusion XL 1.0",
       "graph": "checkpoint",
       "recommended": true,
       "license": "CreativeML OpenRAIL++-M",

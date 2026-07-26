@@ -23,10 +23,11 @@ def _checkpoint(
     height: int,
     steps: int,
     seed: int,
-    model: str,
+    files: dict[str, str],
     cfg: float = 7.0,
     sampler: str = "dpmpp_2m",
     scheduler: str = "karras",
+    **_ignored,
 ) -> dict:
     """All-in-one checkpoint: SD 1.5 / SD 2.x / SDXL and their fine-tunes.
 
@@ -37,7 +38,7 @@ def _checkpoint(
     return {
         "4": {
             "class_type": "CheckpointLoaderSimple",
-            "inputs": {"ckpt_name": model},
+            "inputs": {"ckpt_name": files["checkpoint"]},
         },
         "5": {
             "class_type": "EmptyLatentImage",
@@ -77,8 +78,96 @@ def _checkpoint(
     }
 
 
+def _flux2(
+    *,
+    prompt: str,
+    negative: str,
+    width: int,
+    height: int,
+    steps: int,
+    seed: int,
+    files: dict[str, str],
+    cfg: float = 5.0,
+    sampler: str = "euler",
+    **_ignored,
+) -> dict:
+    """FLUX.2 [klein], 4B and 9B.
+
+    Three files from three folders, and a sampler chain rather than a single
+    KSampler. Topology and every input name come from the template ComfyUI
+    ships (``image_flux2_klein_text_to_image.json``), checked against a running
+    engine — see ``docs/model-architectures.md``.
+
+    The negative prompt is deliberately dropped: upstream's own template feeds
+    an empty string to the negative encoder, and FLUX.2 is not trained to use
+    one the way SD models are. Passing the user's text here would diverge from
+    the reference workflow rather than improve on it.
+    """
+    return {
+        "1": {
+            "class_type": "UNETLoader",
+            "inputs": {"unet_name": files["unet"], "weight_dtype": "default"},
+        },
+        "2": {
+            "class_type": "CLIPLoader",
+            "inputs": {"clip_name": files["clip"], "type": "flux2"},
+        },
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": files["vae"]}},
+        "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {"text": prompt, "clip": ["2", 0]},
+        },
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"text": "", "clip": ["2", 0]}},
+        "6": {
+            "class_type": "CFGGuider",
+            "inputs": {
+                "model": ["1", 0],
+                "positive": ["4", 0],
+                "negative": ["5", 0],
+                "cfg": cfg,
+            },
+        },
+        "7": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": sampler}},
+        "8": {
+            "class_type": "Flux2Scheduler",
+            "inputs": {"steps": steps, "width": width, "height": height},
+        },
+        "9": {
+            "class_type": "EmptyFlux2LatentImage",
+            "inputs": {"width": width, "height": height, "batch_size": 1},
+        },
+        "10": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
+        "11": {
+            "class_type": "SamplerCustomAdvanced",
+            "inputs": {
+                "noise": ["10", 0],
+                "guider": ["6", 0],
+                "sampler": ["7", 0],
+                "sigmas": ["8", 0],
+                "latent_image": ["9", 0],
+            },
+        },
+        "12": {
+            # SamplerCustomAdvanced returns two latents; [0] is the one to decode.
+            "class_type": "VAEDecode",
+            "inputs": {"samples": ["11", 0], "vae": ["3", 0]},
+        },
+        "13": {
+            "class_type": "SaveImage",
+            "inputs": {"images": ["12", 0], "filename_prefix": "render"},
+        },
+    }
+
+
 BUILDERS: dict[str, Callable[..., dict]] = {
     "checkpoint": _checkpoint,
+    "flux2": _flux2,
+}
+
+#: Roles each builder needs in its ``files`` mapping.
+REQUIRED_ROLES: dict[str, tuple[str, ...]] = {
+    "checkpoint": ("checkpoint",),
+    "flux2": ("unet", "clip", "vae"),
 }
 
 
@@ -89,9 +178,9 @@ def supported() -> tuple[str, ...]:
 def build(architecture: str = "checkpoint", **fields) -> dict:
     """Build a graph for ``architecture``.
 
-    Raises :class:`KeyError` for an unknown architecture — that means a
-    ``models.json`` entry points at a builder nobody wrote yet, and failing
-    loudly beats silently generating with the wrong graph.
+    Raises :class:`KeyError` for an unknown architecture or a missing file
+    role. Failing loudly here beats sending the engine a graph with an empty
+    filename in it, which surfaces as an unhelpful validation error instead.
     """
     try:
         builder = BUILDERS[architecture]
@@ -100,6 +189,14 @@ def build(architecture: str = "checkpoint", **fields) -> dict:
             f"no workflow builder for architecture {architecture!r}; "
             f"available: {', '.join(sorted(BUILDERS))}"
         ) from None
+
+    files = fields.get("files") or {}
+    missing = [role for role in REQUIRED_ROLES.get(architecture, ()) if not files.get(role)]
+    if missing:
+        raise KeyError(
+            f"architecture {architecture!r} needs file roles "
+            f"{', '.join(missing)} — got {sorted(files) or 'nothing'}"
+        )
     return builder(**fields)
 
 

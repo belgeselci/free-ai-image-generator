@@ -21,6 +21,7 @@ class GenerateTab:
         self._count = tk.IntVar(value=1)
         self._linked = tk.BooleanVar(value=True)
         self._linked_row: tk.Widget | None = None
+        self._by_label: dict[str, object] = {}
 
     # ── layout ───────────────────────────────────────────────────────────
 
@@ -91,6 +92,7 @@ class GenerateTab:
         self._model = ttk.Combobox(
             model_box, values=[], state="readonly", style="Render.TCombobox"
         )
+        self._model.bind("<<ComboboxSelected>>", self._on_model_selected)
         self._model.pack(fill="x", pady=(6, 0))
 
         widgets.label(body, theme, t("gen.steps_hint"), muted=True, size=9).pack(
@@ -148,25 +150,47 @@ class GenerateTab:
         if self._model is None or not self._model.winfo_exists():
             return
         app = self.app
-        names = app.checkpoints
-        if names:
-            self._model.configure(values=names, state="readonly")
+        choices = app.model_choices
+        self._by_label = {choice.label: choice for choice in choices}
+
+        if choices:
+            self._model.configure(values=list(self._by_label), state="readonly")
             remembered = app.cfg["last_model"]
-            if remembered in names:
-                self._model.set(remembered)
-            else:
-                # Prefer an SDXL-class checkpoint when several are installed.
-                preferred = next(
-                    (n for n in names if "xl" in n.lower() or "sd_xl" in n.lower()),
-                    names[0],
-                )
-                self._model.set(preferred)
+            match = next((c for c in choices if c.key == remembered), None)
+            if match is None:
+                # Catalogue entries know their architecture and their tuned
+                # defaults, so prefer one of those over a loose file.
+                match = next((c for c in choices if c.from_catalog), choices[0])
+            self._model.set(match.label)
         else:
             placeholder = app.t(
                 "gen.model_loading" if app.engine_alive else "gen.model_none"
             )
             self._model.configure(values=[placeholder], state="disabled")
             self._model.set(placeholder)
+
+    def _selected_choice(self):
+        if self._model is None or not self._model.winfo_exists():
+            return None
+        return getattr(self, "_by_label", {}).get(self._model.get())
+
+    def _on_model_selected(self, _event=None) -> None:
+        """Pull in the model's own defaults.
+
+        Architectures differ by an order of magnitude here — SDXL wants ~24
+        steps, FLUX.2 klein is a 4-step model — so keeping the previous number
+        after a switch would quietly produce a slow or poor result.
+        """
+        choice = self._selected_choice()
+        if choice is None:
+            return
+        if choice.default_steps:
+            self._steps.set(str(choice.default_steps))
+        if choice.default_size:
+            for preset in workflow.SIZE_PRESETS:
+                if preset[:2] == tuple(choice.default_size):
+                    self._size.set(self._size_text(preset))
+                    break
 
     # ── actions ──────────────────────────────────────────────────────────
 
@@ -183,8 +207,8 @@ class GenerateTab:
             app.warn("common.warning", "gen.warn_no_prompt")
             return
 
-        model = self._model.get() if self._model else ""
-        if not app.checkpoints or model not in app.checkpoints:
+        choice = self._selected_choice()
+        if choice is None:
             app.warn("gen.warn_no_model", "gen.warn_no_model_body")
             app.show_tab("setup")
             return
@@ -195,7 +219,7 @@ class GenerateTab:
 
         app.cfg.set("last_size", f"{width}x{height}", save=False)
         app.cfg.set("last_steps", steps, save=False)
-        app.cfg.set("last_model", model, save=False)
+        app.cfg.set("last_model", choice.key, save=False)
         app.cfg.set("negative", negative)
 
         app.runner.add(
@@ -204,8 +228,9 @@ class GenerateTab:
             width=width,
             height=height,
             steps=steps,
-            model=model,
-            architecture="checkpoint",
+            model=choice.primary,
+            files=dict(choice.files),
+            architecture=choice.architecture,
             count=self._count.get(),
             linked=bool(self._linked.get()),
         )

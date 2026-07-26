@@ -36,7 +36,12 @@ class Job:
     width: int = 1024
     height: int = 1024
     steps: int = 24
+    #: Primary filename — what the queue shows and what a single-file
+    #: architecture generates with.
     model: str = ""
+    #: Role -> filename, for architectures that need more than one file.
+    #: Empty means "just ``model``, as a checkpoint".
+    files: dict[str, str] = field(default_factory=dict)
     architecture: str = "checkpoint"
     count: int = 1
     linked: bool = True
@@ -194,7 +199,7 @@ class JobRunner:
                     height=job.height,
                     steps=job.steps,
                     seed=seed,
-                    model=job.model,
+                    files=job.files or {"checkpoint": job.model},
                 )
                 path = self._generate(graph)
                 job.images.append(str(path))

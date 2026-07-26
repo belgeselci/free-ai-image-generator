@@ -16,7 +16,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 import i18n
-from core import APP_NAME, IMAGES_DIR, VERSION, backends, engine, gpu as gpu_mod
+from core import APP_NAME, IMAGES_DIR, VERSION, backends, catalog, engine, gpu as gpu_mod
 from core.comfy import ComfyClient
 from core.config import Config
 from core.jobs import JobRunner
@@ -50,7 +50,10 @@ class MainWindow:
         self.engine_process = None
 
         self.engine_alive = False
+        #: Raw checkpoint filenames, as the Setup tab's probe reports them.
         self.checkpoints: list[str] = []
+        #: What the Generate tab offers: catalogue models plus loose checkpoints.
+        self.model_choices: list[catalog.ModelChoice] = []
 
         self.events: queue.Queue = queue.Queue()
 
@@ -262,7 +265,8 @@ class MainWindow:
         install = engine.discover(self.cfg["engine_path"])
         alive = self.client.alive(timeout=2)
         names = self.client.checkpoints() if alive else []
-        self.events.put(("status", (alive, names, install)))
+        choices = catalog.resolve_installed(self.client) if alive else []
+        self.events.put(("status", (alive, names, install, choices)))
 
     # ── worker → UI ──────────────────────────────────────────────────────
 
@@ -287,10 +291,15 @@ class MainWindow:
             self._notify_tab("setup", "on_hardware")
 
         elif kind == "status":
-            alive, names, install = payload  # type: ignore[misc]
-            changed = alive != self.engine_alive or names != self.checkpoints
+            alive, names, install, choices = payload  # type: ignore[misc]
+            changed = (
+                alive != self.engine_alive
+                or names != self.checkpoints
+                or choices != self.model_choices
+            )
             self.engine_alive = alive
             self.checkpoints = names
+            self.model_choices = choices
             self.install = install
             self._paint_status()
             if changed:

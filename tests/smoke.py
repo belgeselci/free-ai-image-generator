@@ -180,7 +180,7 @@ def test_workflow() -> None:
         height=896,
         steps=20,
         seed=42,
-        model="model.safetensors",
+        files={"checkpoint": "model.safetensors"},
     )
     check(len(graph) == 7, "checkpoint graph has the expected node count")
     types = {node["class_type"] for node in graph.values()}
@@ -194,11 +194,62 @@ def test_workflow() -> None:
         bool(graph["7"]["inputs"]["text"]),
         "an empty negative prompt falls back to the default",
     )
+
+    flux = workflow.build(
+        "flux2",
+        prompt="a fox",
+        negative="ignored",
+        width=1024,
+        height=1024,
+        steps=4,
+        seed=7,
+        files={"unet": "u.safetensors", "clip": "c.safetensors", "vae": "v.safetensors"},
+    )
+    flux_types = {node["class_type"] for node in flux.values()}
+    for expected in (
+        "UNETLoader", "CLIPLoader", "VAELoader", "CFGGuider", "Flux2Scheduler",
+        "EmptyFlux2LatentImage", "RandomNoise", "SamplerCustomAdvanced",
+    ):
+        check(expected in flux_types, f"flux2 graph uses {expected}")
+    check(flux["8"]["inputs"]["steps"] == 4, "flux2 steps reach the scheduler")
+    check(flux["10"]["inputs"]["noise_seed"] == 7, "flux2 seed reaches RandomNoise")
+    check(
+        flux["12"]["inputs"]["samples"] == ["11", 0],
+        "flux2 decodes SamplerCustomAdvanced's first latent output",
+    )
+    check(
+        flux["5"]["inputs"]["text"] == "",
+        "flux2 keeps the negative encoder empty, as upstream's template does",
+    )
+
+    # Every builder must accept every role its architecture declares.
+    for architecture, roles in workflow.REQUIRED_ROLES.items():
+        try:
+            workflow.build(
+                architecture,
+                prompt="x",
+                negative="",
+                width=512,
+                height=512,
+                steps=4,
+                seed=1,
+                files={role: f"{role}.safetensors" for role in roles},
+            )
+            check(True, f"{architecture} builds with its declared roles")
+        except Exception as exc:
+            check(False, f"{architecture} builds with its declared roles ({exc})")
+
     try:
-        workflow.build("no-such-architecture", prompt="x")
+        workflow.build("no-such-architecture", prompt="x", files={})
         check(False, "unknown architecture raises")
     except KeyError:
         check(True, "unknown architecture raises")
+
+    try:
+        workflow.build("flux2", prompt="x", files={"unet": "u.safetensors"})
+        check(False, "a missing file role raises instead of sending a broken graph")
+    except KeyError:
+        check(True, "a missing file role raises instead of sending a broken graph")
 
 
 def test_filename_hardening() -> None:

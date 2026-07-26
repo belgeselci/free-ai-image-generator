@@ -84,14 +84,23 @@ class ComfyClient:
                 return False
         return self._probe_prefix(timeout) is not None
 
-    def checkpoints(self) -> list[str]:
-        """Checkpoint files the engine can load, as it reports them."""
+    def available_files(self, node_class: str, input_name: str) -> list[str]:
+        """Files a loader node offers — i.e. what is installed in its folder.
+
+        Asking the loader is better than listing a directory: the engine already
+        knows its own search paths, including any added through
+        ``extra_model_paths.yaml``.
+        """
         try:
-            info = json.loads(self._get(f"/object_info/{_CHECKPOINT_NODE}", timeout=8))
-            options = info[_CHECKPOINT_NODE]["input"]["required"]["ckpt_name"][0]
+            info = json.loads(self._get(f"/object_info/{node_class}", timeout=8))
+            options = info[node_class]["input"]["required"][input_name][0]
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             return []
         return [str(name) for name in options] if isinstance(options, list) else []
+
+    def checkpoints(self) -> list[str]:
+        """All-in-one checkpoints the engine can load."""
+        return self.available_files(_CHECKPOINT_NODE, "ckpt_name")
 
     def system_stats(self) -> dict[str, Any]:
         try:

@@ -306,18 +306,21 @@ class SetupTab:
             return
 
         install = app.install
-        if install is None or not install.runnable:
-            widgets.button(
-                box, theme, t("setup.install_engine"), self._install_engine,
-                kind="primary",
-            ).pack(side="left")
-        elif app.engine_alive:
+        if app.engine_alive:
+            # An engine is answering. Where it came from does not matter — it may
+            # be one we installed, one the user installed elsewhere, or one
+            # running inside WSL2. Offering to install another would be wrong.
             widgets.button(
                 box, theme, t("setup.stop_engine"), self._stop_engine
             ).pack(side="left")
-        else:
+        elif install is not None and install.runnable:
             widgets.button(
                 box, theme, t("setup.start_engine"), self._start_engine, kind="primary"
+            ).pack(side="left")
+        else:
+            widgets.button(
+                box, theme, t("setup.install_engine"), self._install_engine,
+                kind="primary",
             ).pack(side="left")
 
         widgets.button(box, theme, t("setup.pick_folder"), self._pick_folder).pack(

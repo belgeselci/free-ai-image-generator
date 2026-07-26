@@ -116,6 +116,13 @@ Two notes worth being straight about:
 Install commands live in [`backends.json`](backends.json), not in code. When a
 vendor moves an index URL, that file is the only thing that needs changing.
 
+**Already have an engine?** The app connects to whatever is listening on the
+engine port, however it was started — a ComfyUI you installed yourself, the
+official Desktop app, or one running inside WSL2. Point the Setup tab at an
+existing folder with *Choose an existing install* if you also want the app to be
+able to start and stop it. WSL2 is deliberately not one of the wizard's install
+paths; [the research notes](docs/gpu-backend-research-2026-07-24.md) explain why.
+
 ## Models
 
 A model is only offered once it clears three bars: the weights download without

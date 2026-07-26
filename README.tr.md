@@ -112,6 +112,13 @@ Açıkça söylenmesi gereken iki nokta:
 Kurulum komutları kodda değil [`backends.json`](backends.json) içinde. Bir
 üretici index adresini değiştirdiğinde değişmesi gereken tek şey o dosya.
 
+**Motorun zaten var mı?** Uygulama, motor portunu dinleyen her şeye bağlanır —
+kim başlatmış olursa olsun: kendi kurduğun ComfyUI, resmî Desktop uygulaması, ya
+da WSL2 içinde çalışan bir kopya. Uygulamanın onu başlatıp durdurabilmesini de
+istiyorsan Kurulum sekmesinden *Mevcut kurulumu seç* ile klasörü göster. WSL2
+bilinçli olarak sihirbazın kurulum yollarından biri değil; gerekçesi
+[araştırma notlarında](docs/gpu-backend-research-2026-07-24.md).
+
 ## Modeller
 
 Bir model üç barajı geçtikten sonra sunulur: ağırlıklar hesapsız iniyor olacak,

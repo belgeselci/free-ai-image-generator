@@ -772,6 +772,55 @@ varyantı düzeltilmiş VAE taşıyor. Değiştirmeye değer mi, üretim testind
 
 ---
 
+# EK 3: WSL2 kararı (26 Temmuz 2026)
+
+**Karar: WSL2 sihirbaza bir arka uç olarak eklenmiyor.** Gerekçe ve bunun yerine
+yapılanlar aşağıda.
+
+## Neden eklenmiyor
+
+**1. Sihirbaz onu zaten otomatikleştiremez.** WSL2 yolunun adımları: WSL2'yi etkinleştir
+(yönetici yetkisi + yeniden başlatma), bir Ubuntu dağıtımı kur, WSL2'ye özel Adrenalin
+sürücüsünü kur, dağıtımın içine derleme araçlarını kur, `librocdxg`'yi **kaynaktan derle**
+(cmake/make), sonra dağıtımın içinde ROCm PyTorch kur. Bunların çoğu bizim
+süreçten yapılamaz; yapılabilse bile kullanıcıyı yeniden başlatma isteyen bir
+kurulum akışına sokmak, "çift tıkla çalışsın" iddiasıyla bağdaşmıyor.
+
+**2. Native Windows ROCm bu donanımda çalışıyor.** Bugün doğrulandı (EK 2, D1): aynı kart,
+aynı model, çalışan üretim. WSL2'nin sunduğu ek şeyler — Flash Attention, Triton,
+`torch.compile`, eğitim desteği — bizim yaptığımız iş için gerekmiyor. **Eğitim yapmıyoruz,
+çıkarım yapıyoruz.**
+
+**3. Uygulama tarafında yeni kırılma yüzeyleri açıyor.** Model klasörü ya dağıtımın
+dosya sisteminde kalır (Windows'tan `\\wsl$\...` üzerinden erişilir) ya da `/mnt/d`
+üzerinden okunur (yavaş). Motoru başlatma/durdurma `wsl` çağrısına dönüşür. İkisi de
+sihirbazın kapsamını, karşılığını vermeyen biçimde büyütüyor.
+
+## Bunun yerine yapılan
+
+WSL2 kullanıcısını dışlamak gerekmiyor, çünkü uygulama **portu dinleyen her motora**
+bağlanıyor — motoru kimin başlattığı önemli değil. WSL2 varsayılan olarak
+`localhostForwarding` ile geldiği için dağıtım içinde çalışan bir ComfyUI, Windows
+tarafından `127.0.0.1:8188` olarak görünür.
+
+Bu senaryoyu düşünürken bir hata bulundu ve düzeltildi: Kurulum sekmesi, **motor
+çalışıyor ama yerel kurulum bulunamıyorsa** yine "Motoru kur" düğmesi gösteriyordu.
+Artık önce `engine_alive` kontrol ediliyor; bağlı bir motor varken kurulum teklif
+edilmiyor. Bu, WSL2 dışında "kullanıcı ComfyUI'yi başka bir yere kurmuş" durumunu da
+düzeltiyor.
+
+⚠️ **Doğrulanmadı:** WSL2 içindeki bir ComfyUI'ye Windows'tan bağlanmayı bu makinede
+denemedim (WSL2 kurulu değil). `localhostForwarding` varsayılanı üzerinden çalışması
+gerekir, ama teyit edilmiş değil. Denenirse `--listen 0.0.0.0` gerekebilir.
+
+## Yeniden değerlendirilmesi gereken durum
+
+Native Windows ROCm bir kart ailesinde bozulursa ya da AMD Windows desteğini geri
+çekerse, WSL2 tek yol haline gelir. O noktada karar "sihirbaza ekle" değil, muhtemelen
+"kullanıcıyı elle kuruluma yönlendir ve uygulama sadece bağlansın" olur.
+
+---
+
 ## Açıkça doğrulanamayanlar
 
 1. **AMD Windows performans rakamları** — RX 7800 XT için birincil kaynaklı ölçüm bulunamadı

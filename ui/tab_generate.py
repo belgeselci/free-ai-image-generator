@@ -18,6 +18,7 @@ class GenerateTab:
         self._size = tk.StringVar()
         self._steps = tk.StringVar()
         self._negative = tk.StringVar()
+        self._seed = tk.StringVar()
         self._count = tk.IntVar(value=1)
         self._linked = tk.BooleanVar(value=True)
         self._linked_row: tk.Widget | None = None
@@ -94,6 +95,13 @@ class GenerateTab:
             width=6,
         ).pack(pady=(6, 0))
 
+        seed_box = tk.Frame(row, bg=theme["surface"])
+        seed_box.pack(side="left", padx=(0, 22))
+        widgets.label(seed_box, theme, t("gen.seed_label"), weight="bold").pack(anchor="w")
+        seed_entry = widgets.entry(seed_box, theme, self._seed)
+        seed_entry.configure(width=13)
+        seed_entry.pack(pady=(6, 0), ipady=4)
+
         model_box = tk.Frame(row, bg=theme["surface"])
         model_box.pack(side="left", fill="x", expand=True)
         widgets.label(model_box, theme, t("gen.model_label"), weight="bold").pack(anchor="w")
@@ -105,6 +113,9 @@ class GenerateTab:
 
         widgets.label(body, theme, t("gen.steps_hint"), muted=True, size=9).pack(
             anchor="w", pady=(8, 0)
+        )
+        widgets.label(body, theme, t("gen.seed_hint"), muted=True, size=9, wrap=800).pack(
+            anchor="w", pady=(2, 0)
         )
 
         # Count -----------------------------------------------------------
@@ -329,6 +340,7 @@ class GenerateTab:
             files=dict(choice.files),
             architecture=choice.architecture,
             cfg=choice.default_cfg,
+            seed=self._selected_seed(),
             count=self._count.get(),
             linked=bool(self._linked.get()),
         )
@@ -343,6 +355,49 @@ class GenerateTab:
             return int(width), int(height)
         except (ValueError, IndexError):
             return 1024, 1024
+
+    def _selected_seed(self) -> int | None:
+        """A fixed seed if the user typed a usable one, otherwise random."""
+        raw = self._seed.get().strip()
+        if not raw:
+            return None
+        try:
+            value = int(raw)
+        except ValueError:
+            return None
+        # ComfyUI takes a non-negative integer here.
+        return value if value >= 0 else None
+
+    def load_job(self, job) -> None:
+        """Put a finished job's settings back into the form, ready to re-run.
+
+        Called from the Queue tab. Fills in the seed that was actually used, so
+        pressing add again reproduces the image rather than rolling a new one.
+        """
+        if self._prompts is None or not self._prompts.winfo_exists():
+            return
+        self._prompts.delete("1.0", "end")
+        self._prompts.insert("1.0", job.prompt)
+        self._steps.set(str(job.steps))
+        self._negative.set(job.negative or "")
+        self._count.set(2 if job.count == 2 else 1)
+        self._linked.set(bool(job.linked))
+        self._sync_linked_row()
+
+        seed = job.seeds_used[0] if job.seeds_used else job.seed
+        self._seed.set("" if seed is None else str(seed))
+
+        for preset in workflow.SIZE_PRESETS:
+            if preset[:2] == (job.width, job.height):
+                self._size.set(self._size_text(preset))
+                break
+
+        if self._model is not None and self._model.winfo_exists():
+            for label, choice in getattr(self, "_by_label", {}).items():
+                if choice.primary == job.model:
+                    self._model.set(label)
+                    break
+        self._sync_negative_state()
 
     def _selected_steps(self) -> int:
         try:

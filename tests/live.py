@@ -21,6 +21,7 @@ config so your remembered model and prompt survive.
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import shutil
@@ -179,6 +180,87 @@ def _run() -> int:
         produced = Path(job.images[0])
         check(produced.is_file(), f"the file exists on disk ({produced.name})")
         check(produced.stat().st_size > 50_000, "the file is a plausible size")
+
+    print("\nseeds")
+    seed_row = window.runner.jobs[0]
+    check(
+        len(seed_row.seeds_used) == 1,
+        f"the job recorded the seed it used ({seed_row.seeds_used})",
+    )
+
+    # The whole claim of a seed is that it reproduces the image. Test the claim,
+    # not just that the number is stored.
+    fixed = seed_row.seeds_used[0] if seed_row.seeds_used else 4242
+    window.runner.clear_all()
+    for _ in range(2):
+        window.runner.add(
+            [PROMPT],
+            negative="",
+            width=1024,
+            height=1024,
+            steps=cheapest.default_steps or 8,
+            model=cheapest.primary,
+            files=dict(cheapest.files),
+            architecture=cheapest.architecture,
+            cfg=cheapest.default_cfg,
+            seed=fixed,
+            count=1,
+            linked=True,
+        )
+    window.runner.start()
+    if wait_for(root, lambda: not window.runner.running, GENERATE_TIMEOUT):
+        pair = window.runner.jobs
+        check(
+            all(job.status == "done" for job in pair),
+            f"both fixed-seed runs finished ({[j.status for j in pair]})",
+        )
+        check(
+            all(job.seeds_used == [fixed] for job in pair),
+            f"both used the seed they were given ({[j.seeds_used for j in pair]})",
+        )
+        digests = [
+            hashlib.sha256(Path(job.images[0]).read_bytes()).hexdigest()
+            for job in pair
+            if job.images
+        ]
+        check(
+            len(digests) == 2 and digests[0] == digests[1],
+            "the same seed and settings produced a byte-identical image",
+        )
+    else:
+        check(False, "the fixed-seed pair finished within the timeout")
+
+    print("\ncancelling a running job")
+    window.runner.clear_all()
+    window.runner.add(
+        [PROMPT],
+        negative="",
+        width=1024,
+        height=1024,
+        steps=(cheapest.default_steps or 8) * 4,  # long enough to catch it
+        model=cheapest.primary,
+        files=dict(cheapest.files),
+        architecture=cheapest.architecture,
+        cfg=cheapest.default_cfg,
+        count=1,
+        linked=True,
+    )
+    window.runner.start()
+    if check(
+        wait_for(root, lambda: window.runner.jobs[0].status == "running", 60.0),
+        "the job reached running",
+    ):
+        check(window.runner.cancel_current(), "cancel_current reports it acted")
+        stopped = wait_for(root, lambda: not window.runner.running, 60.0)
+        check(stopped, "the worker stopped promptly after the interrupt")
+        check(
+            window.runner.jobs[0].status == "cancelled",
+            f"the job is marked cancelled ({window.runner.jobs[0].status})",
+        )
+        check(
+            window.client.alive(timeout=5),
+            "the engine survived the interrupt and still answers",
+        )
 
     print("\nGallery tab")
     window.show_tab("gallery")

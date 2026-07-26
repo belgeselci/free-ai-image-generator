@@ -27,6 +27,7 @@ class _Row:
     meta: tk.Label
     status: tk.Label
     remove: tk.Button
+    reuse: tk.Button
 
     def destroy(self) -> None:
         self.frame.destroy()
@@ -104,6 +105,25 @@ class QueueTab:
             return
         app.runner.start()
         self._sync()
+
+    def _reuse(self, job_id: int) -> None:
+        """Send a finished job's settings back to the Generate tab.
+
+        Its recorded seed goes with them, so adding it again reproduces the
+        image instead of rolling a new one — which is the point of keeping the
+        seed at all.
+        """
+        app = self.app
+        job = next((j for j in app.runner.jobs if j.id == job_id), None)
+        if job is None:
+            return
+        generate = app.tabs.get("generate")
+        loader = getattr(generate, "load_job", None)
+        if not callable(loader):
+            return
+        app.show_tab("generate")
+        loader(job)
+        app.inform("common.info", "queue.reuse")
 
     def _clear_done(self) -> None:
         self.app.runner.clear_finished()
@@ -203,20 +223,28 @@ class QueueTab:
         )
         meta.pack(anchor="w")
 
-        remove = tk.Button(
-            frame,
-            text="✕",
-            command=lambda job_id=job.id: self.app.runner.remove(job_id),
-            relief="flat",
-            bd=0,
-            highlightthickness=0,
-            cursor="hand2",
-            bg=theme["surface_alt"],
-            fg=theme["muted"],
-            activebackground=theme["hover"],
-            activeforeground=RED,
-            font=theme.font(11),
-            padx=10,
+        def small_button(symbol: str, command, hover_fg: str) -> tk.Button:
+            return tk.Button(
+                frame,
+                text=symbol,
+                command=command,
+                relief="flat",
+                bd=0,
+                highlightthickness=0,
+                cursor="hand2",
+                bg=theme["surface_alt"],
+                fg=theme["muted"],
+                activebackground=theme["hover"],
+                activeforeground=hover_fg,
+                font=theme.font(11),
+                padx=10,
+            )
+
+        remove = small_button(
+            "✕", lambda job_id=job.id: self.app.runner.remove(job_id), RED
+        )
+        reuse = small_button(
+            "↻", lambda job_id=job.id: self._reuse(job_id), theme["primary"]
         )
 
         status = tk.Label(
@@ -225,7 +253,7 @@ class QueueTab:
         status.pack(side="right", padx=(14, 4))
 
         return _Row(frame=frame, dot=dot, prompt=prompt, meta=meta, status=status,
-                    remove=remove)
+                    remove=remove, reuse=reuse)
 
     def _update_row(self, row: _Row, job, palette) -> None:
         theme = self.app.theme
@@ -251,19 +279,26 @@ class QueueTab:
             height=job.height,
             steps=job.steps,
         )
+        # The seed is the one thing that makes a result reproducible, so it is
+        # worth the space once there is one to show.
+        if job.seeds_used:
+            meta = f"{meta} · {t('queue.seed_used', seed=job.seeds_used[0])}"
         if job.error:
             meta = f"{meta} · {job.error}"
         if row.meta.cget("text") != meta:
             row.meta.configure(text=meta)
 
-        # Removing a job mid-generation would leave the engine working on
-        # something with nowhere to put the result.
-        removable = job.status != job_state.RUNNING
-        shown = bool(row.remove.winfo_ismapped())
-        if removable and not shown:
+        # ✕ works on a running job too — it interrupts the engine first.
+        if not row.remove.winfo_ismapped():
             row.remove.pack(side="right", padx=(0, 10))
-        elif not removable and shown:
-            row.remove.pack_forget()
+
+        # ↻ only means something once the job has run and recorded its seed.
+        reusable = bool(job.seeds_used)
+        shown = bool(row.reuse.winfo_ismapped())
+        if reusable and not shown:
+            row.reuse.pack(side="right", padx=(0, 2))
+        elif not reusable and shown:
+            row.reuse.pack_forget()
 
     # ── elapsed clock ────────────────────────────────────────────────────
 

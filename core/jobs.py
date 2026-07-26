@@ -30,6 +30,10 @@ _POLL_INTERVAL = 1.5
 _UNREACHABLE_LIMIT = 5
 
 
+class JobCancelled(Exception):
+    """Raised inside the worker when the user cancels the job being generated."""
+
+
 @dataclass
 class Job:
     id: int
@@ -38,6 +42,11 @@ class Job:
     width: int = 1024
     height: int = 1024
     steps: int = 24
+    #: Fixed seed, or ``None`` for a fresh random one each time.
+    seed: int | None = None
+    #: Seeds actually used, one per image. Recorded so a result can be
+    #: reproduced — the single most useful thing to know about an image you like.
+    seeds_used: list[int] = field(default_factory=list)
     #: Primary filename — what the queue shows and what a single-file
     #: architecture generates with.
     model: str = ""
@@ -90,6 +99,9 @@ class JobRunner:
         self.jobs: list[Job] = []
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
+        #: Set to abandon the job being generated right now, without stopping
+        #: the queue — distinct from :meth:`request_stop`.
+        self._skip = threading.Event()
         self._counter = 0
 
     # ── queue management ─────────────────────────────────────────────────
@@ -116,15 +128,30 @@ class JobRunner:
         return sum(1 for job in self.jobs if job.status == PENDING)
 
     def remove(self, job_id: int) -> bool:
-        """Drop a single job. A job that is mid-generation is left alone."""
+        """Drop a single job, interrupting it first if it is the one running."""
         for index, job in enumerate(self.jobs):
-            if job.id == job_id:
-                if job.status == RUNNING:
-                    return False
-                del self.jobs[index]
-                self._emit("queue", None)
-                return True
+            if job.id != job_id:
+                continue
+            if job.status == RUNNING:
+                # Tell the engine to stop before dropping the row, or it would
+                # keep working on an image with nowhere to go.
+                self.cancel_current()
+            del self.jobs[index]
+            self._emit("queue", None)
+            return True
         return False
+
+    def cancel_current(self) -> bool:
+        """Abandon the job being generated, and move on to the next one.
+
+        Different from :meth:`request_stop`, which lets the current job finish
+        and then stops the queue. This one interrupts the engine mid-image.
+        """
+        if not self.running:
+            return False
+        self._skip.set()
+        self.client.interrupt()
+        return True
 
     def clear_finished(self) -> None:
         self.jobs = [
@@ -183,16 +210,26 @@ class JobRunner:
         job.started_at = time.monotonic()
         self._emit("queue", None)
 
-        base_seed = random.randint(0, 10**9)
+        self._skip.clear()
+        job.seeds_used = []
+        base_seed = job.seed if job.seed is not None else random.randint(0, 10**9)
         try:
             for index in range(max(1, job.count)):
                 if self._stop.is_set() and index:
                     break
-                seed = (
-                    base_seed
-                    if (job.count == 2 and job.linked)
-                    else random.randint(0, 10**9)
-                )
+                if job.count == 2 and job.linked:
+                    seed = base_seed
+                elif index == 0:
+                    seed = base_seed
+                else:
+                    # A fixed seed still has to differ between the two images of
+                    # an unlinked pair, or they come out identical.
+                    seed = (
+                        base_seed + index
+                        if job.seed is not None
+                        else random.randint(0, 10**9)
+                    )
+                job.seeds_used.append(seed)
                 prompt = job.prompt
                 if job.count == 2:
                     # Two takes on one scene: a wide establishing shot and a
@@ -219,6 +256,8 @@ class JobRunner:
                 self._emit("image", str(path))
                 self._emit("queue", None)
             job.status = DONE
+        except JobCancelled:
+            job.status = CANCELLED
         except TimeoutError:
             job.status = ERROR
             job.error = "timeout"
@@ -237,6 +276,8 @@ class JobRunner:
 
         while time.monotonic() < deadline:
             time.sleep(_POLL_INTERVAL)
+            if self._skip.is_set():
+                raise JobCancelled
             state, image = self.client.outcome(prompt_id)
 
             if state == "done" and image:

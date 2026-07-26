@@ -71,8 +71,13 @@ def probe(
     backend_id: str,
     client,
     install: engine.Install | None = None,
+    choices=None,
 ) -> list[Step]:
-    """Work out what is already in place. Cheap enough to call on a timer."""
+    """Work out what is already in place. Cheap enough to call on a timer.
+
+    ``choices`` lets a caller that has already resolved the installed models
+    pass them in, rather than making the same loader queries a second time.
+    """
     steps: list[Step] = []
 
     state, required = backends.python_verdict(backend_id)
@@ -126,7 +131,9 @@ def probe(
     # Ask what is *runnable*, not what is in models/checkpoints. A user who
     # installed only a multi-file model such as FLUX.2 has nothing in that
     # folder and would otherwise be told they have no model at all.
-    usable = [choice.label for choice in catalog.resolve_installed(client)] if alive else []
+    if choices is None:
+        choices = catalog.resolve_installed(client) if alive else []
+    usable = [choice.label for choice in choices] if alive else []
     if usable:
         model_step = Step(
             key="model",

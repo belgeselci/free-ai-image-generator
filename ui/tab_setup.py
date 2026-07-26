@@ -116,6 +116,9 @@ class SetupTab:
         self.rescan()
 
     def on_status_changed(self) -> None:
+        # The installed markers come from the resolved model list, so they go
+        # stale unless this redraws too.
+        self._render_models()
         self.rescan()
 
     def on_install_event(self, kind: str, payload: object) -> None:
@@ -167,6 +170,9 @@ class SetupTab:
                 backend_id=app.backend_id,
                 client=app.client,
                 install=app.install,
+                # Reuse what the status poll already resolved rather than making
+                # the same four loader queries again.
+                choices=app.model_choices,
             )
         except Exception:
             steps = []
@@ -355,6 +361,10 @@ class SetupTab:
             default = catalog.default()
             self._model_choice.set((default or models[0]).get("id", ""))
 
+        # Choices resolve from what the engine can actually load, so their keys
+        # tell us which catalogue entries are already on disk.
+        installed = {choice.key for choice in app.model_choices}
+
         for model in models:
             card = widgets.card(box, theme)
             card.pack(fill="x", pady=4)
@@ -363,7 +373,9 @@ class SetupTab:
             inner.pack(fill="x", padx=12, pady=10)
 
             title = model.get("label", model.get("id", "?"))
-            if model.get("recommended"):
+            if model.get("id") in installed:
+                title = f"{title}  ·  {t('setup.model_installed')}"
+            elif model.get("recommended"):
                 title = f"{title}  ·  {t('setup.model_recommended')}"
             widgets.radio(
                 inner,

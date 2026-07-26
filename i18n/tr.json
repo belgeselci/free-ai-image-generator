@@ -124,6 +124,7 @@
   "setup.model_commercial_ok": "Ticari kullanıma açık",
   "setup.model_commercial_no": "Sadece ticari olmayan kullanım",
   "setup.model_recommended": "Önerilen",
+  "setup.model_installed": "Kurulu",
   "setup.model_license_warning": "Model lisansları bizim verebileceğimiz izinler değil. Ürettiğini kullanmadan önce lisansı oku.",
   "setup.confirm_title": "İndirme başlatılsın mı?",
   "setup.confirm_body": "Yaklaşık {size} indirilecek ve internet bağlantısı gerekiyor. Her an iptal edebilirsin.",

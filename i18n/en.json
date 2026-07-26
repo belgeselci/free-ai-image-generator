@@ -124,6 +124,7 @@
   "setup.model_commercial_ok": "Commercial use allowed",
   "setup.model_commercial_no": "Non-commercial use only",
   "setup.model_recommended": "Recommended",
+  "setup.model_installed": "Installed",
   "setup.model_license_warning": "Model licenses are not ours to grant. Read the license before you use what you generate.",
   "setup.confirm_title": "Start download?",
   "setup.confirm_body": "This downloads about {size} and needs an internet connection. You can cancel at any time.",

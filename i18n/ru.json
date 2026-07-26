@@ -124,6 +124,7 @@
   "setup.model_commercial_ok": "Коммерческое использование разрешено",
   "setup.model_commercial_no": "Только некоммерческое использование",
   "setup.model_recommended": "Рекомендуется",
+  "setup.model_installed": "Установлено",
   "setup.model_license_warning": "Лицензии на модели выдаём не мы. Прочитайте лицензию перед использованием созданного.",
   "setup.confirm_title": "Начать загрузку?",
   "setup.confirm_body": "Будет загружено около {size}, нужен интернет. Отменить можно в любой момент.",

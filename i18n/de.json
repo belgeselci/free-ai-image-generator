@@ -124,6 +124,7 @@
   "setup.model_commercial_ok": "Kommerzielle Nutzung erlaubt",
   "setup.model_commercial_no": "Nur nicht-kommerzielle Nutzung",
   "setup.model_recommended": "Empfohlen",
+  "setup.model_installed": "Installiert",
   "setup.model_license_warning": "Modelllizenzen können wir nicht erteilen. Lies die Lizenz, bevor du das Erzeugte verwendest.",
   "setup.confirm_title": "Download starten?",
   "setup.confirm_body": "Es werden etwa {size} heruntergeladen, eine Internetverbindung ist nötig. Du kannst jederzeit abbrechen.",

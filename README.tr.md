@@ -11,13 +11,15 @@ Hesap yok, kredi yok, görsel başına ücret yok, yükleme yok. Altı dil.
 
 [English README](README.md)
 
-Tek prompt, birlikte geldiği üç model, hepsi aynı makinede üretildi —
+Tek prompt, birlikte geldiği dört model, hepsi aynı makinede üretildi —
 *a red fox on wet asphalt at night, neon reflections, shallow depth of field,
 cinematic*:
 
-| FLUX.2 klein 4B · 4 adım · 20 sn | Stable Diffusion XL · 24 adım · 100 sn | Z-Image Turbo · 8 adım · 186 sn |
-|---|---|---|
-| ![FLUX.2 klein ile üretilmiş tilki](docs/showcase/flux2-klein-fox.jpg) | ![Stable Diffusion XL ile üretilmiş tilki](docs/showcase/sdxl-fox.jpg) | ![Z-Image Turbo ile üretilmiş tilki](docs/showcase/z-image-fox.jpg) |
+| FLUX.2 klein 4B · 4 adım · 20 sn | Stable Diffusion XL · 24 adım · 100 sn |
+|---|---|
+| ![FLUX.2 klein ile üretilmiş tilki](docs/showcase/flux2-klein-fox.jpg) | ![Stable Diffusion XL ile üretilmiş tilki](docs/showcase/sdxl-fox.jpg) |
+| **HiDream-O1 · 40 adım · 120 sn** | **Z-Image Turbo · 8 adım · 186 sn** |
+| ![HiDream-O1 ile üretilmiş tilki](docs/showcase/hidream-fox.jpg) | ![Z-Image Turbo ile üretilmiş tilki](docs/showcase/z-image-fox.jpg) |
 
 ---
 
@@ -129,20 +131,24 @@ grafiği yazılmış olacak, ve biriyle gerçekten görsel üretilmiş olacak.
 |---|---|---|---|---|---|
 | **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8,3 GB | 4 | **20 sn** | Önerilen. Distilled olduğu için açık ara en hızlısı. Negatif prompt kullanmıyor. macOS'ta yok — fp8 MPS'te hesaplanamıyor |
 | Stable Diffusion XL 1.0 | OpenRAIL++-M | 6,6 GB | 24 | 100 sn | Tek dosya, Apple Silicon dahil her yerde çalışır, LoRA ve ControlNet ekosistemi eşsiz |
-| Z-Image Turbo | Apache-2.0 | 19,3 GB | 8 | 186 sn | Üçünün en fotogerçekçisi ve Apple Silicon'da çalışabilen ikinci model. En büyük indirme ve adına rağmen burada en yavaşı. Negatif prompt kullanmıyor |
+| HiDream-O1-Image (fp8) | **MIT** | 8,1 GB | 40 | 120 sn | Dördünün en temiz lisansı, ve tek dosya. Doğal boyutu 2048², 1024²'de de iyi duruyor. Negatif prompt kullanıyor. macOS'ta yok |
+| Z-Image Turbo | Apache-2.0 | 19,3 GB | 8 | 186 sn | En fotogerçekçisi ve Apple Silicon'da çalışabilen ikinci model. En büyük indirme ve adına rağmen burada en yavaşı. Negatif prompt kullanmıyor |
 
 Süreler tahmin değil, ölçüm: RX 7800 XT / ROCm, oturumun ilk görseli, model
 yüklemesi dahil. Senin donanımında farklı olacak — mutlak bir kıyaslama değil,
-üçü arasındaki oran olarak oku.
+dördü arasındaki oran olarak oku.
 
-macOS'ta FLUX.2 girdisi kendiliğinden filtrelenir ve varsayılan SDXL olur.
+macOS'ta fp8/kuantize olan üç girdi kendiliğinden filtrelenir; kalan SDXL ve
+Z-Image olur.
 
-HiDream-O1 (MIT) araştırıldı ve indirilebilirliği doğrulandı ama hâlâ grafik
-bekliyor. [`models.json`](models.json) içinde `candidates` altında, onu
-diğerlerinden neyin zorlaştırdığını anlatan bir `blocked_on` notu var. Eklemek
-kendi içinde bütün bir katkı olur: doğru grafiği tahmin etmek yerine ComfyUI'nin
-kendi şablonlarından nasıl çıkaracağını
-[docs/model-architectures.md](docs/model-architectures.md) anlatıyor.
+[`models.json`](models.json) içindeki `candidates` listesi ilk kez boş —
+araştırılıp lisansı denetlenen her şey artık yayında. Başka mimariler elbette var
+(SD 3.5, Qwen-Image, Chroma, FLUX.1 hattı) ve birini eklemek kendi içinde bütün
+bir katkı olur: doğru grafiği tahmin etmek yerine ComfyUI'nin kendi
+şablonlarından nasıl çıkaracağını
+[docs/model-architectures.md](docs/model-architectures.md) anlatıyor. Modeller
+lisans gerekçesiyle de reddediliyor — `models.json` sonundaki `_rejected`
+hangisi ve neden olduğunu kaydediyor.
 
 Model lisansları modelin kendisine aittir. Uygulama her indirme düğmesinin
 yanında lisansı ve ticari kullanıma açık olup olmadığını gösterir, ama lisansı

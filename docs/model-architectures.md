@@ -157,24 +157,60 @@ Two details that look like bugs and are not:
   `ConditioningZeroOut`, not an empty `CLIPTextEncode`. At cfg 1 the negative
   branch does no work anyway, but zeroing keeps the tensor shapes matched.
 
+### `hidream-o1` — the one that looked hardest
+
+`image_hidream_o1.json` is not a plain text-to-image workflow: its top level
+branches through several `ComfySwitchNode`s to serve reference-image editing as
+well, and it carries a *Prompt Enhancement* subgraph that rewrites the user's
+prompt through a Gemma 4 text-generation pass before encoding.
+
+It turned out to be tractable anyway, because **every switch reads the same
+boolean and it defaults to false** — so the template's own default *is* the plain
+path. Taking the false side of each switch leaves this:
+
+```
+CheckpointLoaderSimple(ckpt_name)  -> [0] MODEL, [1] CLIP, [2] VAE
+  -> ModelNoiseScale(model, noise_scale=8)                  -> MODEL  (A)
+       -> HiDreamO1PatchSeamSmoothing(model=A, 0.8, 1.0,
+              "single_shift", "ramp_2_4", "median", 1.0)    -> MODEL  (B)
+
+CLIPTextEncode(text=prompt,   clip=[1]) -> positive
+CLIPTextEncode(text=negative, clip=[1]) -> negative
+BasicScheduler(model=A, scheduler="normal", steps, denoise=1.0) -> SIGMAS
+KSamplerSelect(sampler_name="dpmpp_2m_sde_gpu")                -> SAMPLER
+EmptyHiDreamO1LatentImage(width, height, 1)                    -> LATENT
+
+SamplerCustom(model=B, add_noise=True, noise_seed, cfg,
+              positive, negative, sampler, sigmas, latent_image) -> LATENT[0]
+VAEDecode(samples, vae=[2])
+SaveImage(images, filename_prefix)
+```
+
+Verified by generating a real image: 1024×1024 in 40 steps, 120 seconds on an
+RX 7800 XT through ROCm — about 2 s per step.
+
+Three things worth not "tidying":
+
+- **The model splits.** `BasicScheduler` takes the model from *before* seam
+  smoothing (A) while `SamplerCustom` takes it from after (B). That is how the
+  template wires it.
+- **One file, despite the template.** `CLIPTextEncode` gets its `clip` from the
+  checkpoint's own second output. The separate Gemma 4 `CLIPLoader` in the
+  template belongs to prompt enhancement, which is not reproduced here — so this
+  needs 8.1 GB, not the 17.1 GB the catalogue used to claim.
+- **The negative prompt is live.** This runs at cfg 5, unlike FLUX.2 and Z-Image,
+  so the user's negative text is passed through. The template leaves the field
+  empty the way an SDXL workflow does, not because it is unused.
+
+Natively a 2048×2048 model — `EmptyHiDreamO1LatentImage` defaults to that — but
+it holds up at 1024², which is what the catalogue sets, since 2048² is four times
+the pixels and roughly four times the wait.
+
 ## Verified, not yet implemented
 
-### `hidream-o1` — the hard one
-
-`image_hidream_o1.json` is not a plain text-to-image workflow, which is why it
-is still here while the other two shipped. Its top level branches through
-several `ComfySwitchNode`s to serve both generation and reference-image editing,
-and involves `HiDreamO1ReferenceImages`, `ModelNoiseScale`,
-`HiDreamO1PatchSeamSmoothing`, a `BasicScheduler` / `KSamplerSelect` /
-`SamplerCustom` chain and `EmptyHiDreamO1LatentImage`. On top of that there is a
-*Prompt Enhancement* subgraph that rewrites the user's prompt through a Gemma 4
-text-generation pass before it is ever encoded.
-
-Reducing that to a builder means first isolating the text-to-image path from the
-switches, and deciding whether to skip prompt enhancement (simpler, and closer
-to what the rest of this app does) or reproduce it. Worth doing — it has the
-cleanest license of any candidate, MIT — but it is a bigger job than the two
-above, not a copy of them.
+Nothing right now: the `candidates` list in `models.json` is empty. Plenty of
+architectures remain uncovered — SD 3.5, Qwen-Image, Chroma, the FLUX.1 line —
+and the method above applies to all of them.
 
 ## Adding defaults per model
 

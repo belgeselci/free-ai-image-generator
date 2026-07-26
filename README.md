@@ -11,13 +11,15 @@ No account, no credits, no per-image cost, no upload. Six languages.
 
 [Türkçe README](README.tr.md)
 
-One prompt, the three models it ships with, all generated on the same machine —
+One prompt, the four models it ships with, all generated on the same machine —
 *a red fox on wet asphalt at night, neon reflections, shallow depth of field,
 cinematic*:
 
-| FLUX.2 klein 4B · 4 steps · 20 s | Stable Diffusion XL · 24 steps · 100 s | Z-Image Turbo · 8 steps · 186 s |
-|---|---|---|
-| ![Fox generated with FLUX.2 klein](docs/showcase/flux2-klein-fox.jpg) | ![Fox generated with Stable Diffusion XL](docs/showcase/sdxl-fox.jpg) | ![Fox generated with Z-Image Turbo](docs/showcase/z-image-fox.jpg) |
+| FLUX.2 klein 4B · 4 steps · 20 s | Stable Diffusion XL · 24 steps · 100 s |
+|---|---|
+| ![Fox generated with FLUX.2 klein](docs/showcase/flux2-klein-fox.jpg) | ![Fox generated with Stable Diffusion XL](docs/showcase/sdxl-fox.jpg) |
+| **HiDream-O1 · 40 steps · 120 s** | **Z-Image Turbo · 8 steps · 186 s** |
+| ![Fox generated with HiDream-O1](docs/showcase/hidream-fox.jpg) | ![Fox generated with Z-Image Turbo](docs/showcase/z-image-fox.jpg) |
 
 ---
 
@@ -134,22 +136,24 @@ image with it.
 |---|---|---|---|---|---|
 | **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8.3 GB | 4 | **20 s** | Recommended. Distilled, so it is by far the quickest. No negative prompt. Not on macOS — fp8 cannot compute on MPS |
 | Stable Diffusion XL 1.0 | OpenRAIL++-M | 6.6 GB | 24 | 100 s | Single file, runs everywhere including Apple Silicon, unmatched LoRA and ControlNet ecosystem |
-| Z-Image Turbo | Apache-2.0 | 19.3 GB | 8 | 186 s | The most photorealistic of the three, and the second one Apple Silicon can run. Largest download and, despite the name, the slowest here. No negative prompt |
+| HiDream-O1-Image (fp8) | **MIT** | 8.1 GB | 40 | 120 s | The cleanest license of the four, and one file. Natively 2048², holds up well at 1024². Uses a negative prompt. Not on macOS |
+| Z-Image Turbo | Apache-2.0 | 19.3 GB | 8 | 186 s | The most photorealistic, and the second model Apple Silicon can run. Largest download and, despite the name, the slowest here. No negative prompt |
 
 Timings are measured, not estimated: RX 7800 XT on ROCm, first image of a
 session, model load included. They will differ on your hardware — treat them as
-the ratio between the three, not as a benchmark.
+the ratio between the four, not as a benchmark.
 
-On macOS the FLUX.2 entry is filtered out automatically and SDXL becomes the
-default.
+On macOS the three fp8 and quantised entries are filtered out automatically, and
+SDXL and Z-Image are what remains.
 
-HiDream-O1 (MIT) is researched and verified downloadable but still needs a graph.
-It sits under `candidates` in [`models.json`](models.json) with a `blocked_on`
-note explaining what makes it harder than the others. Adding it is a
-self-contained contribution: see
+The `candidates` list in [`models.json`](models.json) is empty for the first
+time — everything that was researched and license-checked now ships. Plenty of
+other architectures exist (SD 3.5, Qwen-Image, Chroma, the FLUX.1 line), and
+adding one is a self-contained contribution: see
 [docs/model-architectures.md](docs/model-architectures.md), which documents how
 to get a correct graph out of the templates ComfyUI itself ships instead of
-guessing.
+guessing at it. Models are rejected for licensing reasons too — `_rejected` at
+the bottom of `models.json` records which, and why.
 
 Model licenses are the model's own. The app shows the license and whether
 commercial use is allowed next to each download button, but read the license

@@ -28,10 +28,14 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 - **6 dil** — 172 anahtar, hepsi birebir tutarlı; ilk açılışta sistem dilinden algılanıyor
 - **Kurulum sihirbazı** — GPU tespiti (Windows/Linux/macOS), AMD kartlarının gfx hedefine
   eşlenmesi, Windows'ta resmî hazır ComfyUI arşivi, diğer platformlarda git clone + venv
-- **Üç model mimarisi** — `checkpoint` (SDXL ve tek dosya checkpoint'ler), `flux2`
-  (FLUX.2 klein) ve `z-image` (Z-Image Turbo). Üçü de gerçek üretimle doğrulandı
+- **Dört model mimarisi** — `checkpoint` (SDXL ve tek dosya checkpoint'ler), `flux2`
+  (FLUX.2 klein), `z-image` (Z-Image Turbo) ve `hidream-o1`. Dördü de gerçek üretimle
+  doğrulandı; `models.json`'daki `candidates` listesi **ilk kez boş**
 - **Motor günlüğü** kurulum klasöründeki `engine.log`'a yazılıyor; motor açılmazsa
   Kurulum sekmesi son satırları gösteriyor. Kuyruk, ölmüş motoru ~7 saniyede fark ediyor
+- **İndirme hızı** ilerleme satırında görünüyor (kısıtlanan sunucu ile büyük dosyayı
+  ayırt etmek için — iptal + yeniden başlat kaldığı yerden devam eder), **çalışan iş
+  süre sayıyor**, kurulu modeller listede işaretli
 - **Model seçici mimari-farkında** — işler rol→dosya eşlemesi taşıyor, kurulu modeller
   loader düğümlerine sorularak bulunuyor, katalog girdileri kendi adım/cfg/boyut
   varsayılanlarını getiriyor
@@ -52,7 +56,9 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 | FLUX.2 indirme | 8,3 GB (3 dosya), 27,7 dk |
 | FLUX.2 üretimi | 1024×1024, 4 adım, **20 sn** |
 | Z-Image üretimi | 1024×1024, 8 adım, 186 sn (19 sn/adım) |
+| HiDream-O1 üretimi | 1024×1024, 40 adım, 120 sn (2 sn/adım) |
 | int8 kuantizasyon | ❌ **motoru çökertiyor** — `torch._int_mm` erişim ihlali, EK 4 |
+| fp8 kuantizasyon | ✅ üç modelde de sorunsuz (FLUX.2, Z-Image kodlayıcısı, HiDream) |
 
 Kurulum sırasında araştırmanın iki yanlışı da ortaya çıktı ve kaynak koddan düzeltildi —
 detaylar araştırma belgesinin "EK 2" bölümünde.
@@ -67,13 +73,14 @@ detaylar araştırma belgesinin "EK 2" bölümünde.
 
 ## Sonraya bırakılanlar
 
-- **HiDream-O1 mimarisi.** Üç adaydan en zoru olduğu anlaşıldı: şablonu düz bir
-  metin-görsel iş akışı değil, `ComfySwitchNode`'larla dallanıp referans görselle
-  düzenleme de yapıyor, üstüne promptu Gemma 4 ile yeniden yazan bir alt-grafik taşıyor.
-  Metin-görsel yolunun anahtarlardan ayıklanması gerekiyor. Lisansı en temiz olan (MIT)
-  olduğu için yine de değer. Detay `docs/model-architectures.md` ve `models.json`'daki
-  `blocked_on` notunda
+- **Yeni model mimarileri.** Aday listesi boşaldı ama kapsanmayan mimariler var:
+  SD 3.5, Qwen-Image, Chroma, FLUX.1 hattı. Yöntem `docs/model-architectures.md`'de
+  yazılı ve dört kez işe yaradı — ComfyUI'nin şablonundan grafiği çıkar, girdi adlarını
+  ve enum değerlerini çalışan motora sor, sonra gerçek üretimle doğrula
 - **`patientx-cfz/comfyui-rocm` incelenmedi.** Bizim sihirbazın AMD'ye özel hali
+- **Adım seviyesinde ilerleme** eklenmedi. Motorun `/api/jobs` uç noktası adım sayısı
+  vermiyor, o yalnızca WebSocket'te; standart kütüphanede WS istemcisi olmadığı için
+  elle yazmak sıfır-bağımlılık sözüne değmedi. Yerine çalışan işte geçen süre sayacı var
 - **Rehber sekmesi sadeleşti.** Orijinaldeki difüzyon/CFG/örnekleyici kavram anlatımı
   yerine 7 pratik bölüm var. Derinlik istenirse ayrı bir `docs/` sayfası daha uygun
   (6 dile çevrilmesi gerekmez)

@@ -24,7 +24,6 @@
     "architecture: FLUX.2 klein base and distilled share one graph and want 20",
     "steps at cfg 5 and 4 steps at cfg 1 respectively."
   ],
-
   "models": [
     {
       "id": "flux2-klein-4b-fp8",
@@ -38,9 +37,14 @@
       "vram_gb": 9,
       "default_steps": 4,
       "default_cfg": 1.0,
-      "default_size": [1024, 1024],
+      "default_size": [
+        1024,
+        1024
+      ],
       "notes": "Distilled 4-step model, so it generates in a fraction of the time SDXL takes. Three files: the diffusion model, a Qwen3 text encoder and a VAE. Does not use a negative prompt.",
-      "not_on": ["darwin"],
+      "not_on": [
+        "darwin"
+      ],
       "not_on_reason": "fp8 tensors exist on MPS but cannot compute, so every fp8 layer would silently fall back to the CPU.",
       "files": [
         {
@@ -76,7 +80,10 @@
       "gated": false,
       "vram_gb": 10,
       "default_steps": 24,
-      "default_size": [1024, 1024],
+      "default_size": [
+        1024,
+        1024
+      ],
       "notes": "All-in-one checkpoint, no separate text encoder or VAE. Slower than FLUX.2 klein, but it has the widest LoRA and ControlNet ecosystem of any open model and it runs everywhere, including Apple Silicon. This is the 0.9-VAE variant, which is what ComfyUI's own README points at: the VAE baked into the original 1.0 release produces artifacts in fp16.",
       "files": [
         {
@@ -84,6 +91,36 @@
           "dest": "checkpoints",
           "name": "sd_xl_base_1.0_0.9vae.safetensors",
           "size_mb": 6617,
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "id": "hidream-o1-image-fp8",
+      "label": "HiDream-O1-Image (fp8)",
+      "graph": "hidream-o1",
+      "license": "MIT",
+      "license_url": "https://huggingface.co/HiDream-ai/HiDream-O1-Image",
+      "commercial": true,
+      "gated": false,
+      "vram_gb": 10,
+      "default_steps": 40,
+      "default_cfg": 5.0,
+      "default_size": [
+        1024,
+        1024
+      ],
+      "not_on": [
+        "darwin"
+      ],
+      "not_on_reason": "fp8 compute is unavailable on MPS.",
+      "notes": "The cleanest license here - MIT - and a single file, because the checkpoint carries its own text encoder. The separate Gemma 4 encoder in the official template belongs to an optional prompt-rewriting stage this app does not reproduce, so it is not needed. Natively a 2048x2048 model; it holds up well at 1024 and that is the default, since 2048 costs roughly four times the time. Uses a negative prompt, unlike the other two multi-file models.",
+      "files": [
+        {
+          "url": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/resolve/main/checkpoints/hidream_o1_image_fp8_scaled.safetensors",
+          "dest": "checkpoints",
+          "name": "hidream_o1_image_fp8_scaled.safetensors",
+          "size_mb": 8070,
           "sha256": null
         }
       ]
@@ -99,8 +136,11 @@
       "vram_gb": 14,
       "default_steps": 8,
       "default_cfg": 1.0,
-      "default_size": [1024, 1024],
-      "notes": "The most photorealistic of the three, and the only one besides SDXL that Apple Silicon can run. Also the largest download and, measured on a 16 GB card, the slowest: 186 s against 100 s for SDXL and 20 s for FLUX.2 klein. bf16 throughout on purpose - the quantised variants that would speed it up are the ones that crash the engine on ROCm. Does not use a negative prompt.",
+      "default_size": [
+        1024,
+        1024
+      ],
+      "notes": "The most photorealistic of the four, and the only one besides SDXL that Apple Silicon can run. Also the largest download and, measured on a 16 GB card, the slowest: 186 s against 120 s for HiDream, 100 s for SDXL and 20 s for FLUX.2 klein. bf16 throughout on purpose - the quantised variants that would speed it up are the ones that crash the engine on ROCm. Does not use a negative prompt.",
       "files": [
         {
           "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors",
@@ -126,36 +166,7 @@
       ]
     }
   ],
-
-  "candidates": [
-    {
-      "id": "hidream-o1-image-fp8",
-      "label": "HiDream-O1-Image (fp8)",
-      "graph": "hidream-o1",
-      "license": "MIT",
-      "license_url": "https://huggingface.co/HiDream-ai/HiDream-O1-Image",
-      "commercial": true,
-      "gated": false,
-      "vram_gb": 10,
-      "default_steps": 40,
-      "default_cfg": 5.0,
-      "default_size": [1024, 1024],
-      "blocked_on": "Graph written and every node signature and enum value checked against a running engine. Needs one real generation before it is offered - and a decision about size, because the model is 2048x2048 native (EmptyHiDreamO1LatentImage defaults to it) at 40 steps, which on a 16 GB card may be too slow to be worth offering at all.",
-      "not_on": ["darwin"],
-      "not_on_reason": "fp8 compute is unavailable on MPS.",
-      "notes": "Single file: the checkpoint carries its own text encoder. The separate Gemma 4 encoder in the official template belongs to an optional prompt-rewriting stage that this app does not reproduce, so it is not needed.",
-      "files": [
-        {
-          "url": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/resolve/main/checkpoints/hidream_o1_image_fp8_scaled.safetensors",
-          "dest": "checkpoints",
-          "name": "hidream_o1_image_fp8_scaled.safetensors",
-          "size_mb": 8070,
-          "sha256": null
-        }
-      ]
-    }
-  ],
-
+  "candidates": [],
   "_rejected": {
     "_comment": "Deliberately not offered. Recorded so the reasoning is not lost.",
     "black-forest-labs/FLUX.1-dev": "Gated - anonymous download returns 401. Also non-commercial.",

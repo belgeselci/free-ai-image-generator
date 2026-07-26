@@ -28,8 +28,10 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 - **6 dil** — 172 anahtar, hepsi birebir tutarlı; ilk açılışta sistem dilinden algılanıyor
 - **Kurulum sihirbazı** — GPU tespiti (Windows/Linux/macOS), AMD kartlarının gfx hedefine
   eşlenmesi, Windows'ta resmî hazır ComfyUI arşivi, diğer platformlarda git clone + venv
-- **İki model mimarisi** — `checkpoint` (SDXL ve tek dosya checkpoint'ler) ve `flux2`
-  (üç dosyalı FLUX.2 klein). İkisi de gerçek üretimle doğrulandı
+- **Üç model mimarisi** — `checkpoint` (SDXL ve tek dosya checkpoint'ler), `flux2`
+  (FLUX.2 klein) ve `z-image` (Z-Image Turbo). Üçü de gerçek üretimle doğrulandı
+- **Motor günlüğü** kurulum klasöründeki `engine.log`'a yazılıyor; motor açılmazsa
+  Kurulum sekmesi son satırları gösteriyor. Kuyruk, ölmüş motoru ~7 saniyede fark ediyor
 - **Model seçici mimari-farkında** — işler rol→dosya eşlemesi taşıyor, kurulu modeller
   loader düğümlerine sorularak bulunuyor, katalog girdileri kendi adım/cfg/boyut
   varsayılanlarını getiriyor
@@ -49,6 +51,8 @@ kütüphaneleri indirebilsin, arayüz çok dilli olsun, repo yayınlanabilir kal
 | SDXL üretimi | 1024×1024, 24 adım, 100 sn (model yüklemesi dahil) |
 | FLUX.2 indirme | 8,3 GB (3 dosya), 27,7 dk |
 | FLUX.2 üretimi | 1024×1024, 4 adım, **20 sn** |
+| Z-Image üretimi | 1024×1024, 8 adım, 186 sn (19 sn/adım) |
+| int8 kuantizasyon | ❌ **motoru çökertiyor** — `torch._int_mm` erişim ihlali, EK 4 |
 
 Kurulum sırasında araştırmanın iki yanlışı da ortaya çıktı ve kaynak koddan düzeltildi —
 detaylar araştırma belgesinin "EK 2" bölümünde.
@@ -60,7 +64,6 @@ detaylar araştırma belgesinin "EK 2" bölümünde.
 - [ ] **`SOURCE_URL`'i düzelt** — `core/__init__.py` içinde `github.com/canak/render`
       yer tutucusu. Hakkında sekmesindeki iki düğme ve README'deki `git clone` adresi buraya bakıyor
 - [ ] GitHub'a push (uzak depo ve kimlik bilgileri sende)
-- [ ] Ekran görüntülerini tazele — `docs/screenshots/` FLUX.2 eklenmeden önce alınmıştı
 
 ## Sonraya bırakılanlar
 

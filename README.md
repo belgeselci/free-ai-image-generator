@@ -11,12 +11,13 @@ No account, no credits, no per-image cost, no upload. Six languages.
 
 [Türkçe README](README.tr.md)
 
-<p align="center">
-  <img src="docs/showcase/dragon-knight.jpg" width="45%" alt="A knight facing a dragon">
-  <img src="docs/showcase/jungle-temple.jpg" width="45%" alt="A ruined temple in a jungle"><br>
-  <img src="docs/showcase/neon-street.jpg" width="45%" alt="A neon-lit street at night">
-  <img src="docs/showcase/mars-walk.jpg" width="45%" alt="An astronaut on a red planet">
-</p>
+One prompt, the three models it ships with, all generated on the same machine —
+*a red fox on wet asphalt at night, neon reflections, shallow depth of field,
+cinematic*:
+
+| FLUX.2 klein 4B · 4 steps · 20 s | Stable Diffusion XL · 24 steps · 100 s | Z-Image Turbo · 8 steps · 186 s |
+|---|---|---|
+| ![Fox generated with FLUX.2 klein](docs/showcase/flux2-klein-fox.jpg) | ![Fox generated with Stable Diffusion XL](docs/showcase/sdxl-fox.jpg) | ![Fox generated with Z-Image Turbo](docs/showcase/z-image-fox.jpg) |
 
 ---
 
@@ -129,18 +130,23 @@ A model is only offered once it clears three bars: the weights download without
 an account, a workflow graph exists for it, and somebody has generated a real
 image with it.
 
-| Model | License | Download | Steps | Notes |
-|---|---|---|---|---|
-| **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8.3 GB | 4 | Recommended. Distilled, so it generates in a fraction of SDXL's time. No negative prompt. Not on macOS — fp8 cannot compute on MPS |
-| Stable Diffusion XL 1.0 | OpenRAIL++-M | 6.6 GB | 24 | Single file, runs everywhere including Apple Silicon, unmatched LoRA and ControlNet ecosystem |
+| Model | License | Download | Steps | One 1024² image | Notes |
+|---|---|---|---|---|---|
+| **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8.3 GB | 4 | **20 s** | Recommended. Distilled, so it is by far the quickest. No negative prompt. Not on macOS — fp8 cannot compute on MPS |
+| Stable Diffusion XL 1.0 | OpenRAIL++-M | 6.6 GB | 24 | 100 s | Single file, runs everywhere including Apple Silicon, unmatched LoRA and ControlNet ecosystem |
+| Z-Image Turbo | Apache-2.0 | 19.3 GB | 8 | 186 s | The most photorealistic of the three, and the second one Apple Silicon can run. Largest download and, despite the name, the slowest here. No negative prompt |
+
+Timings are measured, not estimated: RX 7800 XT on ROCm, first image of a
+session, model load included. They will differ on your hardware — treat them as
+the ratio between the three, not as a benchmark.
 
 On macOS the FLUX.2 entry is filtered out automatically and SDXL becomes the
 default.
 
-Two more are researched and verified downloadable but still need a graph —
-HiDream-O1 (MIT) and Z-Image Turbo (Apache-2.0). They sit under `candidates` in
-[`models.json`](models.json), each with a `blocked_on` note saying exactly what
-is left. Adding one is a self-contained contribution: see
+HiDream-O1 (MIT) is researched and verified downloadable but still needs a graph.
+It sits under `candidates` in [`models.json`](models.json) with a `blocked_on`
+note explaining what makes it harder than the others. Adding it is a
+self-contained contribution: see
 [docs/model-architectures.md](docs/model-architectures.md), which documents how
 to get a correct graph out of the templates ComfyUI itself ships instead of
 guessing.

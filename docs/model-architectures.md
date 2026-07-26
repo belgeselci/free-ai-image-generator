@@ -121,7 +121,14 @@ offers. Anything multi-file inherits that work.
 Three files again, but a different shape from FLUX.2: a plain `KSampler` rather
 than a sampler chain, an AuraFlow sampling patch on the model, and an SD3-style
 latent. From `image_z_image_turbo.json`, with node classes and enum values
-checked against a running engine.
+checked against a running engine, and verified by generating a real image:
+1024×1024 in 8 steps, 186 seconds on an RX 7800 XT through ROCm — 19 s per step,
+the slowest of the three despite the name.
+
+**Only bf16 works here.** The quantised variants would be a third of the
+download and much faster, and one of them takes the engine down: see EK 4 in the
+[research notes](gpu-backend-research-2026-07-24.md). Do not swap this entry to
+int8 without generating an image on the target backend first.
 
 ```
 UNETLoader(unet_name, weight_dtype="default")   -> MODEL

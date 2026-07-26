@@ -11,12 +11,13 @@ Hesap yok, kredi yok, görsel başına ücret yok, yükleme yok. Altı dil.
 
 [English README](README.md)
 
-<p align="center">
-  <img src="docs/showcase/dragon-knight.jpg" width="45%" alt="Ejderhayla karşı karşıya bir şövalye">
-  <img src="docs/showcase/jungle-temple.jpg" width="45%" alt="Ormanda yıkık bir tapınak"><br>
-  <img src="docs/showcase/neon-street.jpg" width="45%" alt="Gece neon ışıklı bir sokak">
-  <img src="docs/showcase/mars-walk.jpg" width="45%" alt="Kızıl bir gezegende astronot">
-</p>
+Tek prompt, birlikte geldiği üç model, hepsi aynı makinede üretildi —
+*a red fox on wet asphalt at night, neon reflections, shallow depth of field,
+cinematic*:
+
+| FLUX.2 klein 4B · 4 adım · 20 sn | Stable Diffusion XL · 24 adım · 100 sn | Z-Image Turbo · 8 adım · 186 sn |
+|---|---|---|
+| ![FLUX.2 klein ile üretilmiş tilki](docs/showcase/flux2-klein-fox.jpg) | ![Stable Diffusion XL ile üretilmiş tilki](docs/showcase/sdxl-fox.jpg) | ![Z-Image Turbo ile üretilmiş tilki](docs/showcase/z-image-fox.jpg) |
 
 ---
 
@@ -124,19 +125,23 @@ bilinçli olarak sihirbazın kurulum yollarından biri değil; gerekçesi
 Bir model üç barajı geçtikten sonra sunulur: ağırlıklar hesapsız iniyor olacak,
 grafiği yazılmış olacak, ve biriyle gerçekten görsel üretilmiş olacak.
 
-| Model | Lisans | İndirme | Adım | Not |
-|---|---|---|---|---|
-| **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8,3 GB | 4 | Önerilen. Distilled olduğu için SDXL'in çok altında sürede üretiyor. Negatif prompt kullanmıyor. macOS'ta yok — fp8 MPS'te hesaplanamıyor |
-| Stable Diffusion XL 1.0 | OpenRAIL++-M | 6,6 GB | 24 | Tek dosya, Apple Silicon dahil her yerde çalışır, LoRA ve ControlNet ekosistemi eşsiz |
+| Model | Lisans | İndirme | Adım | Bir 1024² görsel | Not |
+|---|---|---|---|---|---|
+| **FLUX.2 klein 4B (fp8)** | Apache-2.0 | 8,3 GB | 4 | **20 sn** | Önerilen. Distilled olduğu için açık ara en hızlısı. Negatif prompt kullanmıyor. macOS'ta yok — fp8 MPS'te hesaplanamıyor |
+| Stable Diffusion XL 1.0 | OpenRAIL++-M | 6,6 GB | 24 | 100 sn | Tek dosya, Apple Silicon dahil her yerde çalışır, LoRA ve ControlNet ekosistemi eşsiz |
+| Z-Image Turbo | Apache-2.0 | 19,3 GB | 8 | 186 sn | Üçünün en fotogerçekçisi ve Apple Silicon'da çalışabilen ikinci model. En büyük indirme ve adına rağmen burada en yavaşı. Negatif prompt kullanmıyor |
+
+Süreler tahmin değil, ölçüm: RX 7800 XT / ROCm, oturumun ilk görseli, model
+yüklemesi dahil. Senin donanımında farklı olacak — mutlak bir kıyaslama değil,
+üçü arasındaki oran olarak oku.
 
 macOS'ta FLUX.2 girdisi kendiliğinden filtrelenir ve varsayılan SDXL olur.
 
-İki model daha araştırıldı ve indirilebilirliği doğrulandı ama hâlâ grafik
-bekliyor — HiDream-O1 (MIT) ve Z-Image Turbo (Apache-2.0).
-[`models.json`](models.json) içinde `candidates` altında, her birinde neyin
-eksik olduğunu söyleyen bir `blocked_on` notu var. Birini eklemek kendi içinde
-bütün bir katkı olur: doğru grafiği tahmin etmek yerine ComfyUI'nin kendi
-şablonlarından nasıl çıkaracağını
+HiDream-O1 (MIT) araştırıldı ve indirilebilirliği doğrulandı ama hâlâ grafik
+bekliyor. [`models.json`](models.json) içinde `candidates` altında, onu
+diğerlerinden neyin zorlaştırdığını anlatan bir `blocked_on` notu var. Eklemek
+kendi içinde bütün bir katkı olur: doğru grafiği tahmin etmek yerine ComfyUI'nin
+kendi şablonlarından nasıl çıkaracağını
 [docs/model-architectures.md](docs/model-architectures.md) anlatıyor.
 
 Model lisansları modelin kendisine aittir. Uygulama her indirme düğmesinin
